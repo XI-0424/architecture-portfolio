@@ -94,8 +94,26 @@ create table if not exists public.site_settings (
   email text not null default '',
   instagram text not null default '',
   phone text not null default '',
+  background_color text not null default '#f7f7f5',
+  text_color text not null default '#20201e',
+  accent_color text not null default '#8c8174',
+  surface_color text not null default '#eaeae6',
+  font_family text not null default 'DM Sans',
+  heading_font_family text not null default 'DM Sans',
+  heading_size numeric not null default 1,
+  body_size integer not null default 13,
   updated_at timestamptz not null default now()
 );
+
+alter table public.site_settings
+  add column if not exists background_color text not null default '#f7f7f5',
+  add column if not exists text_color text not null default '#20201e',
+  add column if not exists accent_color text not null default '#8c8174',
+  add column if not exists surface_color text not null default '#eaeae6',
+  add column if not exists font_family text not null default 'DM Sans',
+  add column if not exists heading_font_family text not null default 'DM Sans',
+  add column if not exists heading_size numeric not null default 1,
+  add column if not exists body_size integer not null default 13;
 
 alter table public.site_settings enable row level security;
 
