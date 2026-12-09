@@ -71,3 +71,43 @@
  .editor{padding:18px}
  .admin-card{padding:30px 24px}
 }
+
+
+/* Project detail: show complete images without cropping */
+.modal>img{
+  width:100%;
+  height:min(75vh,900px);
+  object-fit:contain;
+  object-position:center;
+  background:#eeeee9;
+}
+.gallery{
+  width:100%;
+  max-width:1200px;
+  margin:36px auto 0;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+  align-items:start;
+}
+.gallery img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:85vh;
+  object-fit:contain;
+  object-position:center;
+  background:#eeeee9;
+}
+@media(max-width:700px){
+  .modal>img{
+    height:58vh;
+  }
+  .gallery{
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+  .gallery img{
+    max-height:none;
+  }
+}
