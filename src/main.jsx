@@ -26,6 +26,7 @@ function Portfolio() {
   const [active,setActive]=useState(null);
   const [loading,setLoading]=useState(isSupabaseConfigured);
   const [notice,setNotice]=useState('');
+  const [contactSettings,setContactSettings]=useState({email:'',instagram:'',phone:''});
   const en=lang==='en';
 
   useEffect(()=>{
@@ -39,6 +40,8 @@ function Portfolio() {
         else setProjects(data || []);
         setLoading(false);
       });
+    supabase.from('site_settings').select('email,instagram,phone').eq('id',1).maybeSingle()
+      .then(({data})=>{if(alive&&data)setContactSettings({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});});
     return ()=>{alive=false;};
   },[]);
 
@@ -72,7 +75,11 @@ function Portfolio() {
         {notice && <p className="notice">{notice}</p>}
       </section>
       <section id="about" className="about section"><span className="eyebrow">02 / {labels.about}</span><div className="about-content"><h2>{labels.aboutTitle}</h2><p>{labels.aboutText}</p></div><div className="about-note"><span>DESIGN APPROACH</span><span>SPACE / FORM / MATERIAL / LIGHT</span></div></section>
-      <section id="contact" className="contact section"><span className="eyebrow">03 / {labels.contact}</span><h2>{labels.contactTitle}</h2><p>{labels.contactText}</p><a href="mailto:hello@example.com" className="email">hello@example.com ↗</a><small>請將此處替換成你的聯絡 Email。</small></section>
+      <section id="contact" className="contact section"><span className="eyebrow">03 / {labels.contact}</span><h2>{labels.contactTitle}</h2><p>{labels.contactText}</p><div className="contact-links">
+        {contactSettings.email&&<a href={`mailto:${contactSettings.email}`} className="email">{contactSettings.email} ↗</a>}
+        {contactSettings.instagram&&<a href={contactSettings.instagram.startsWith('http')?contactSettings.instagram:`https://www.instagram.com/${contactSettings.instagram.replace(/^@/,'')}/`} target="_blank" rel="noreferrer">Instagram ↗</a>}
+        {contactSettings.phone&&<a href={`tel:${contactSettings.phone.replace(/[^+\\d]/g,'')}`}>{contactSettings.phone}</a>}
+      </div></section>
     </main>
     <footer><a className="brand" href="/">XI<span> / PORTFOLIO</span></a><span>© 2026 XI — {labels.rights}</span><a href="#">BACK TO TOP ↑</a></footer>
     {active&&<div className="modal" role="dialog" aria-modal="true"><button className="close" onClick={()=>setActive(null)}>CLOSE ✕</button><img src={active.cover_image} alt={active.title_en||active.title_zh}/><div className="modal-copy"><span>{categoryNames[active.category]?.[lang]} · {active.year}</span><h2>{en?(active.title_en||active.title_zh):(active.title_zh||active.title_en)}</h2><p>{en?(active.description_en||active.description_zh):(active.description_zh||active.description_en)}</p></div>{(active.gallery||[]).length>0&&<div className="gallery">{active.gallery.map((url,i)=><img key={url+i} src={url} alt={'Gallery '+(i+1)}/>)}</div>}</div>}
@@ -86,6 +93,8 @@ function Admin() {
   const [authReady,setAuthReady]=useState(false);
   const [isAdmin,setIsAdmin]=useState(false);
   const [items,setItems]=useState([]);
+  const [contactForm,setContactForm]=useState({email:'',instagram:'',phone:''});
+  const [contactSaving,setContactSaving]=useState(false);
   const [editing,setEditing]=useState(null);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
@@ -114,8 +123,20 @@ function Admin() {
     return ()=>{alive=false;};
   },[session]);
 
-  useEffect(()=>{if(isAdmin)loadItems();},[isAdmin]);
+  useEffect(()=>{if(isAdmin){loadItems();loadContactSettings();}},[isAdmin]);
 
+  async function loadContactSettings(){
+    const {data,error}=await supabase.from('site_settings').select('email,instagram,phone').eq('id',1).maybeSingle();
+    if(error){setMessage('載入聯絡資訊失敗：'+error.message);return;}
+    if(data)setContactForm({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});
+  }
+  async function saveContactSettings(e){
+    e.preventDefault();setContactSaving(true);setMessage('');
+    const {error}=await supabase.from('site_settings').upsert({id:1,...contactForm,updated_at:new Date().toISOString()});
+    setContactSaving(false);
+    if(error){setMessage('儲存聯絡資訊失敗：'+error.message);return;}
+    setMessage('聯絡資訊已儲存。');
+  }
   async function loadItems(){
     const {data,error}=await supabase.from('projects').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
     if(error)setMessage('載入作品失敗：'+error.message);
@@ -191,6 +212,15 @@ function Admin() {
     <main className="admin-main">
       <div className="admin-heading"><div><span className="eyebrow">CONTENT MANAGEMENT</span><h1>作品管理</h1><p>管理建築設計、室內設計與 3D 渲染作品。</p></div><button className="primary" onClick={newProject}>＋ 新增作品</button></div>
       {message&&<p className="admin-message">{message}</p>}
+      <form className="contact-settings editor" onSubmit={saveContactSettings}>
+        <div className="editor-title"><h2>聯絡資訊管理</h2><span className="settings-hint">會同步顯示於網站首頁</span></div>
+        <div className="form-grid">
+          <label>Email<input type="email" value={contactForm.email} onChange={e=>setContactForm(v=>({...v,email:e.target.value}))} placeholder="your@email.com"/></label>
+          <label>Instagram 帳號或網址<input value={contactForm.instagram} onChange={e=>setContactForm(v=>({...v,instagram:e.target.value}))} placeholder="@username 或完整網址"/></label>
+          <label>電話<input type="tel" value={contactForm.phone} onChange={e=>setContactForm(v=>({...v,phone:e.target.value}))} placeholder="例如：0912-345-678"/></label>
+        </div>
+        <div className="editor-actions"><button className="primary" disabled={contactSaving}>{contactSaving?'儲存中…':'儲存聯絡資訊'}</button></div>
+      </form>
       {editing!==null?<form className="editor" onSubmit={saveProject}>
         <div className="editor-title"><h2>{editing==='new'?'新增作品':'編輯作品'}</h2><button type="button" className="text-button" onClick={()=>setEditing(null)}>取消</button></div>
         <div className="form-grid">
