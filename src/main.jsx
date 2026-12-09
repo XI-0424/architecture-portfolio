@@ -1,49 +1,218 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { isSupabaseConfigured, supabase } from './supabase.js';
 import './style.css';
 
-const projects = [
-  { id:'01', category:'Architecture', zh:'建築設計', title:'Concrete Residence', subtitle:'住宅建築・概念設計', year:'2026', image:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85', desc:'以純粹量體、自然光線與材料質感，探索居住空間與環境之間的關係。' },
-  { id:'02', category:'Interior', zh:'室內設計', title:'Quiet Living', subtitle:'住宅空間・室內設計', year:'2026', image:'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85', desc:'透過材質、比例與光線，建立安靜而具有層次的日常生活場景。' },
-  { id:'03', category:'Visualization', zh:'3D 渲染', title:'Material Study', subtitle:'空間視覺化・材質研究', year:'2025', image:'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1800&q=85', desc:'以光影和材質表現空間氛圍，將設計概念轉化為具體視覺經驗。' },
-  { id:'04', category:'Interior', zh:'室內設計', title:'Gallery & Light', subtitle:'公共空間・概念設計', year:'2025', image:'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1800&q=85', desc:'以簡潔的空間語彙，讓展品、動線與自然光形成對話。' },
-  { id:'05', category:'Architecture', zh:'建築設計', title:'Urban Fragment', subtitle:'城市空間・概念研究', year:'2025', image:'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1800&q=85', desc:'從城市紋理出發，研究建築量體與公共生活的連結。' },
-  { id:'06', category:'Visualization', zh:'3D 渲染', title:'Light / Shadow', subtitle:'空間視覺化・光影研究', year:'2024', image:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85', desc:'觀察一天之中光線的變化，呈現空間的時間性與情緒。' }
+const sampleProjects = [
+  { id:'sample-01', category:'architecture', title_zh:'混凝土住宅', title_en:'Concrete Residence', subtitle_zh:'住宅建築・概念設計', subtitle_en:'Residential architecture · Concept', year:'2026', cover_image:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85', description_zh:'以純粹量體、自然光線與材料質感，探索居住空間與環境之間的關係。', description_en:'Exploring the relationship between living space and its environment through pure forms, natural light and materiality.', gallery:[] },
+  { id:'sample-02', category:'interior', title_zh:'靜謐日常', title_en:'Quiet Living', subtitle_zh:'住宅空間・室內設計', subtitle_en:'Residential interior design', year:'2026', cover_image:'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85', description_zh:'透過材質、比例與光線，建立安靜而具有層次的日常生活場景。', description_en:'A calm everyday setting shaped by material, proportion and light.', gallery:[] },
+  { id:'sample-03', category:'visualization', title_zh:'材質研究', title_en:'Material Study', subtitle_zh:'空間視覺化・材質研究', subtitle_en:'Spatial visualization · Material study', year:'2025', cover_image:'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1800&q=85', description_zh:'以光影和材質表現空間氛圍，將設計概念轉化為具體視覺經驗。', description_en:'Translating design concepts into visual experiences through light and material.', gallery:[] }
 ];
+const categoryNames = {
+  architecture:{zh:'建築設計',en:'Architecture'},
+  interior:{zh:'室內設計',en:'Interior Design'},
+  visualization:{zh:'3D 渲染',en:'3D Visualization'}
+};
 
-function App(){
+function App() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  return path === '/admin' ? <Admin /> : <Portfolio />;
+}
+
+function Portfolio() {
   const [lang,setLang]=useState('zh');
-  const [filter,setFilter]=useState('All');
+  const [projects,setProjects]=useState(sampleProjects);
+  const [filter,setFilter]=useState('all');
   const [active,setActive]=useState(null);
+  const [loading,setLoading]=useState(isSupabaseConfigured);
+  const [notice,setNotice]=useState('');
   const en=lang==='en';
-  const labels = en
-    ? {work:'WORK',about:'ABOUT',contact:'CONTACT',eyebrow:'SELECTED WORKS',title:'Spaces shaped by light,\\nmaterial and time.',intro:'An independent portfolio exploring architecture, interior spaces and visual storytelling.',all:'All',architecture:'Architecture',interior:'Interior',visual:'Visualization',view:'VIEW PROJECT',aboutTitle:'A study of space.',aboutText:'Interested in the relationship between architecture, material, light and everyday life. This portfolio is a growing collection of design explorations and visual studies.',contactTitle:'Have a project in mind?',contactText:'For collaborations, inquiries and conversations.',rights:'ALL RIGHTS RESERVED.'}
-    : {work:'作品',about:'關於',contact:'聯絡',eyebrow:'精選作品',title:'以光線、材質與時間，\\n描繪空間的樣貌。',intro:'專注於建築、室內空間與視覺敘事的個人作品集。',all:'全部',architecture:'建築設計',interior:'室內設計',visual:'3D 渲染',view:'查看作品',aboutTitle:'關於空間的探索。',aboutText:'關注建築、材質、光線與日常生活之間的關係。這裡持續收錄設計探索、空間規劃與視覺研究作品。',contactTitle:'有合作想法嗎？',contactText:'歡迎交流設計合作與專案洽詢。',rights:'保留所有權利。'};
-  const visible=useMemo(()=>projects.filter(p=>filter==='All'||p.category===filter),[filter]);
-  const categories=[['All',labels.all],['Architecture',labels.architecture],['Interior',labels.interior],['Visualization',labels.visual]];
+
+  useEffect(()=>{
+    if(!isSupabaseConfigured) return;
+    let alive=true;
+    supabase.from('projects').select('*').eq('is_published',true)
+      .order('sort_order',{ascending:true}).order('created_at',{ascending:false})
+      .then(({data,error})=>{
+        if(!alive)return;
+        if(error)setNotice('作品資料載入失敗，請稍後再試。');
+        else setProjects(data || []);
+        setLoading(false);
+      });
+    return ()=>{alive=false;};
+  },[]);
+
+  const visible=useMemo(()=>projects.filter(p=>filter==='all'||p.category===filter),[projects,filter]);
+  const labels=en
+    ? {work:'WORK',about:'ABOUT',contact:'CONTACT',eyebrow:'SELECTED WORKS',intro:'An independent portfolio exploring architecture, interior spaces and visual storytelling.',all:'All projects',aboutTitle:'A study of space.',aboutText:'Interested in the relationship between architecture, material, light and everyday life. This portfolio is a growing collection of design explorations and visual studies.',contactTitle:'Have a project in mind?',contactText:'For collaborations, inquiries and conversations.',rights:'ALL RIGHTS RESERVED.',empty:'Projects will be added soon.'}
+    : {work:'作品',about:'關於',contact:'聯絡',eyebrow:'精選作品',intro:'專注於建築、室內空間與視覺敘事的個人作品集。',all:'全部作品',aboutTitle:'關於空間的探索。',aboutText:'關注建築、材質、光線與日常生活之間的關係。這裡持續收錄設計探索、空間規劃與視覺研究作品。',contactTitle:'有合作想法嗎？',contactText:'歡迎交流設計合作與專案洽詢。',rights:'保留所有權利。',empty:'作品即將陸續上架。'};
   return <div>
     <header className="nav">
-      <a className="brand" href="#" onClick={()=>setActive(null)}>XI<span> / PORTFOLIO</span></a>
+      <a className="brand" href="/">XI<span> / PORTFOLIO</span></a>
       <nav><a href="#work">{labels.work}</a><a href="#about">{labels.about}</a><a href="#contact">{labels.contact}</a></nav>
       <button className="lang" onClick={()=>setLang(en?'zh':'en')}>{en?'中':'EN'} <span>↗</span></button>
     </header>
     <main>
       <section className="hero">
         <div className="hero-meta"><span>INDEPENDENT DESIGN PORTFOLIO</span><span>TAIWAN · 2026</span></div>
-        <h1>{labels.title.split('\\n').map((line,i)=><React.Fragment key={i}>{line}{i===0&&<br/>}</React.Fragment>)}</h1>
+        <h1>{(en?'Spaces shaped by light,\nmaterial and time.':'以光線、材質與時間，\n描繪空間的樣貌。').split('\n').map((line,i)=><React.Fragment key={i}>{line}{i===0&&<br/>}</React.Fragment>)}</h1>
         <div className="hero-bottom"><p>{labels.intro}</p><a href="#work" className="scroll">SCROLL TO EXPLORE <span>↓</span></a></div>
-        <div className="hero-image"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2200&q=90" alt="Modern architecture" /><span>01 — SPATIAL STUDY</span></div>
+        <div className="hero-image"><img src={projects[0]?.cover_image || sampleProjects[0].cover_image} alt="Architecture portfolio cover"/><span>01 — SPATIAL STUDY</span></div>
       </section>
       <section id="work" className="work section">
         <div className="section-head"><div><span className="eyebrow">01 / {labels.eyebrow}</span><h2>{en?'Selected projects':'精選專案'}</h2></div><span className="count">({String(visible.length).padStart(2,'0')})</span></div>
-        <div className="filters">{categories.map(([id,name])=><button key={id} className={filter===id?'selected':''} onClick={()=>setFilter(id)}>{name}</button>)}</div>
-        <div className="project-grid">{visible.map(p=><button className="project" key={p.id} onClick={()=>setActive(p)}><div className="project-image"><img src={p.image} alt={p.title}/><span>↗</span></div><div className="project-info"><div><span className="project-no">{p.id} / {p.category.toUpperCase()}</span><h3>{p.title}</h3><p>{en?p.subtitle:p.zh+' · '+p.subtitle}</p></div><span className="year">{p.year}</span></div></button>)}</div>
+        <div className="filters">
+          <button className={filter==='all'?'selected':''} onClick={()=>setFilter('all')}>{labels.all}</button>
+          {Object.entries(categoryNames).map(([id,name])=><button key={id} className={filter===id?'selected':''} onClick={()=>setFilter(id)}>{name[lang]}</button>)}
+        </div>
+        {loading ? <p className="empty">Loading projects…</p> : visible.length ? <div className="project-grid">{visible.map((p,i)=><button className="project" key={p.id} onClick={()=>setActive(p)}>
+          <div className="project-image"><img src={p.cover_image} alt={en?(p.title_en||p.title_zh):(p.title_zh||p.title_en)}/><span>↗</span></div>
+          <div className="project-info"><div><span className="project-no">{String(i+1).padStart(2,'0')} / {(categoryNames[p.category]?.en||p.category).toUpperCase()}</span><h3>{en?(p.title_en||p.title_zh):(p.title_zh||p.title_en)}</h3><p>{en?(p.subtitle_en||p.subtitle_zh):(p.subtitle_zh||p.subtitle_en)}</p></div><span className="year">{p.year}</span></div>
+        </button>)}</div> : <p className="empty">{labels.empty}</p>}
+        {notice && <p className="notice">{notice}</p>}
       </section>
       <section id="about" className="about section"><span className="eyebrow">02 / {labels.about}</span><div className="about-content"><h2>{labels.aboutTitle}</h2><p>{labels.aboutText}</p></div><div className="about-note"><span>DESIGN APPROACH</span><span>SPACE / FORM / MATERIAL / LIGHT</span></div></section>
       <section id="contact" className="contact section"><span className="eyebrow">03 / {labels.contact}</span><h2>{labels.contactTitle}</h2><p>{labels.contactText}</p><a href="mailto:hello@example.com" className="email">hello@example.com ↗</a><small>請將此處替換成你的聯絡 Email。</small></section>
     </main>
-    <footer><a className="brand" href="#">XI<span> / PORTFOLIO</span></a><span>© 2026 XI — {labels.rights}</span><a href="#">BACK TO TOP ↑</a></footer>
-    {active&&<div className="modal" role="dialog" aria-modal="true"><button className="close" onClick={()=>setActive(null)}>CLOSE ✕</button><img src={active.image} alt={active.title}/><div className="modal-copy"><span>{active.id} / {active.category.toUpperCase()} · {active.year}</span><h2>{active.title}</h2><p>{active.desc}</p></div></div>}
-  </div>
+    <footer><a className="brand" href="/">XI<span> / PORTFOLIO</span></a><span>© 2026 XI — {labels.rights}</span><a href="#">BACK TO TOP ↑</a></footer>
+    {active&&<div className="modal" role="dialog" aria-modal="true"><button className="close" onClick={()=>setActive(null)}>CLOSE ✕</button><img src={active.cover_image} alt={active.title_en||active.title_zh}/><div className="modal-copy"><span>{categoryNames[active.category]?.[lang]} · {active.year}</span><h2>{en?(active.title_en||active.title_zh):(active.title_zh||active.title_en)}</h2><p>{en?(active.description_en||active.description_zh):(active.description_zh||active.description_en)}</p></div>{(active.gallery||[]).length>0&&<div className="gallery">{active.gallery.map((url,i)=><img key={url+i} src={url} alt={'Gallery '+(i+1)}/>)}</div>}</div>}
+  </div>;
 }
-createRoot(document.getElementById('root')).render(<App/>);
+
+function Admin() {
+  const [session,setSession]=useState(null);
+  const [email,setEmail]=useState('');
+  const [password,setPassword]=useState('');
+  const [authReady,setAuthReady]=useState(false);
+  const [isAdmin,setIsAdmin]=useState(false);
+  const [items,setItems]=useState([]);
+  const [editing,setEditing]=useState(null);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  const blank={title_zh:'',title_en:'',category:'interior',subtitle_zh:'',subtitle_en:'',year:String(new Date().getFullYear()),description_zh:'',description_en:'',cover_image:'',gallery:[],sort_order:0,is_published:false};
+  const [form,setForm]=useState(blank);
+
+  useEffect(()=>{
+    if(!isSupabaseConfigured){setAuthReady(true);return;}
+    supabase.auth.getSession().then(({data,error})=>{if(error)setMessage(error.message);setSession(data?.session||null);setAuthReady(true);});
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>setSession(s));
+    return ()=>subscription.unsubscribe();
+  },[]);
+
+  useEffect(()=>{
+    let alive=true;
+    async function verify(){
+      if(!session?.user){setIsAdmin(false);return;}
+      const {data,error}=await supabase.from('admin_users').select('user_id').eq('user_id',session.user.id).maybeSingle();
+      if(!alive)return;
+      setIsAdmin(Boolean(data&&!error));
+      if(error)setMessage('無法驗證管理員權限：'+error.message);
+      else if(!data)setMessage('此帳號尚未取得管理員權限，請確認 Supabase admin_users 名單。');
+      else setMessage('');
+    }
+    verify();
+    return ()=>{alive=false;};
+  },[session]);
+
+  useEffect(()=>{if(isAdmin)loadItems();},[isAdmin]);
+
+  async function loadItems(){
+    const {data,error}=await supabase.from('projects').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
+    if(error)setMessage('載入作品失敗：'+error.message);
+    else setItems(data||[]);
+  }
+  async function signIn(e){
+    e.preventDefault();setBusy(true);setMessage('');
+    const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});
+    setBusy(false);
+    if(error)setMessage('登入失敗：'+error.message);
+  }
+  async function signOut(){
+    await supabase.auth.signOut();setSession(null);setIsAdmin(false);setEditing(null);setMessage('已登出。');
+  }
+  function newProject(){
+    setEditing('new');setForm({...blank,sort_order:items.length});setMessage('');
+  }
+  function editProject(item){
+    setEditing(item.id);setForm({...blank,...item,gallery:item.gallery||[]});setMessage('');
+  }
+  function change(key,value){setForm(old=>({...old,[key]:value}));}
+
+  async function uploadFiles(fileList,field){
+    const files=Array.from(fileList||[]);
+    if(!files.length)return;
+    setBusy(true);setMessage('圖片上傳中…');
+    const urls=[];
+    for(const file of files){
+      if(!file.type.startsWith('image/')){setMessage('請只上傳圖片檔案。');setBusy(false);return;}
+      const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,'-');
+      const path=session.user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'-'+safeName;
+      const {error}=await supabase.storage.from('portfolio-images').upload(path,file,{cacheControl:'31536000',upsert:false});
+      if(error){setMessage('圖片上傳失敗：'+error.message);setBusy(false);return;}
+      const {data}=supabase.storage.from('portfolio-images').getPublicUrl(path);
+      urls.push(data.publicUrl);
+    }
+    if(field==='cover_image')change(field,urls[0]);
+    else change(field,[...(form.gallery||[]),...urls]);
+    setBusy(false);setMessage('已上傳 '+urls.length+' 張圖片。');
+  }
+
+  async function saveProject(e){
+    e.preventDefault();
+    if(!form.title_zh.trim()&&!form.title_en.trim()){setMessage('請至少填寫中文或英文作品名稱。');return;}
+    if(!form.cover_image){setMessage('請先上傳作品封面圖片。');return;}
+    setBusy(true);setMessage('');
+    const payload={...form,sort_order:Number(form.sort_order)||0,gallery:form.gallery||[]};
+    const result=editing==='new'?await supabase.from('projects').insert(payload):await supabase.from('projects').update(payload).eq('id',editing);
+    setBusy(false);
+    if(result.error){setMessage('儲存失敗：'+result.error.message);return;}
+    setMessage('作品已儲存。');setEditing(null);await loadItems();
+  }
+
+  async function deleteProject(item){
+    if(!window.confirm('確定刪除「'+(item.title_zh||item.title_en)+'」？此動作無法復原。'))return;
+    const {error}=await supabase.from('projects').delete().eq('id',item.id);
+    if(error)setMessage('刪除失敗：'+error.message);
+    else{setMessage('作品已刪除。');await loadItems();}
+  }
+
+  if(!isSupabaseConfigured)return <div className="admin-shell"><div className="admin-card"><a className="brand" href="/">XI<span> / PORTFOLIO</span></a><h1>管理後台尚未連接</h1><p>目前網站尚未讀取到 Supabase 環境變數。請確認 Render 已設定 VITE_SUPABASE_URL 與 VITE_SUPABASE_ANON_KEY，並重新部署。</p><a className="back-link" href="/">← 返回作品集</a></div></div>;
+  if(!authReady)return <div className="admin-shell"><div className="admin-card"><p>正在確認登入狀態…</p></div></div>;
+  if(!session)return <div className="admin-shell"><form className="admin-card login" onSubmit={signIn}>
+    <a className="brand" href="/">XI<span> / PORTFOLIO</span></a><span className="eyebrow">PRIVATE WORKSPACE</span><h1>作品管理後台</h1><p>登入後即可新增、編輯及管理作品。</p>
+    <label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="username"/></label>
+    <label>密碼<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password"/></label>
+    <button className="primary" disabled={busy}>{busy?'登入中…':'登入後台'}</button>{message&&<p className="form-message">{message}</p>}<a className="back-link" href="/">← 返回作品集</a>
+  </form></div>;
+  if(!isAdmin)return <div className="admin-shell"><div className="admin-card"><a className="brand" href="/">XI<span> / PORTFOLIO</span></a><h1>尚未開通管理權限</h1><p>{message||'目前登入帳號尚未列入管理員名單。'}</p><button className="primary" onClick={signOut}>登出</button></div></div>;
+
+  return <div className="admin-page">
+    <header className="admin-top"><a className="brand" href="/">XI<span> / ADMIN</span></a><div><span>{session.user.email}</span><button onClick={signOut}>登出</button><a href="/">查看網站 ↗</a></div></header>
+    <main className="admin-main">
+      <div className="admin-heading"><div><span className="eyebrow">CONTENT MANAGEMENT</span><h1>作品管理</h1><p>管理建築設計、室內設計與 3D 渲染作品。</p></div><button className="primary" onClick={newProject}>＋ 新增作品</button></div>
+      {message&&<p className="admin-message">{message}</p>}
+      {editing!==null?<form className="editor" onSubmit={saveProject}>
+        <div className="editor-title"><h2>{editing==='new'?'新增作品':'編輯作品'}</h2><button type="button" className="text-button" onClick={()=>setEditing(null)}>取消</button></div>
+        <div className="form-grid">
+          <label>作品中文名稱<input value={form.title_zh} onChange={e=>change('title_zh',e.target.value)} placeholder="例如：混凝土住宅"/></label>
+          <label>Project title (English)<input value={form.title_en} onChange={e=>change('title_en',e.target.value)} placeholder="e.g. Concrete Residence"/></label>
+          <label>作品分類<select value={form.category} onChange={e=>change('category',e.target.value)}><option value="architecture">建築設計 Architecture</option><option value="interior">室內設計 Interior Design</option><option value="visualization">3D 渲染 3D Visualization</option></select></label>
+          <label>年份<input value={form.year} onChange={e=>change('year',e.target.value)} placeholder="2026"/></label>
+          <label>中文副標題<input value={form.subtitle_zh} onChange={e=>change('subtitle_zh',e.target.value)}/></label>
+          <label>English subtitle<input value={form.subtitle_en} onChange={e=>change('subtitle_en',e.target.value)}/></label>
+          <label className="wide">中文作品介紹<textarea rows="4" value={form.description_zh} onChange={e=>change('description_zh',e.target.value)}/></label>
+          <label className="wide">English description<textarea rows="4" value={form.description_en} onChange={e=>change('description_en',e.target.value)}/></label>
+          <label>排序（數字越小越前面）<input type="number" value={form.sort_order} onChange={e=>change('sort_order',e.target.value)}/></label>
+          <label className="check-label"><input type="checkbox" checked={form.is_published} onChange={e=>change('is_published',e.target.checked)}/> 立即公開顯示</label>
+        </div>
+        <div className="upload-section"><h3>作品封面</h3><p>建議使用橫式高解析度圖片，單張最大 12 MB。</p><input type="file" accept="image/*" onChange={e=>uploadFiles(e.target.files,'cover_image')}/>{form.cover_image&&<div className="preview-wrap"><img className="cover-preview" src={form.cover_image} alt="封面預覽"/><button type="button" className="text-button" onClick={()=>change('cover_image','')}>移除封面</button></div>}</div>
+        <div className="upload-section"><h3>作品內頁圖片</h3><p>可一次選取多張圖片，支援 JPG、PNG、WebP。</p><input type="file" accept="image/*" multiple onChange={e=>uploadFiles(e.target.files,'gallery')}/><div className="gallery-previews">{(form.gallery||[]).map((url,i)=><div key={url+i}><img src={url} alt={'作品圖片 '+(i+1)}/><button type="button" onClick={()=>change('gallery',form.gallery.filter((_,n)=>n!==i))}>移除</button></div>)}</div></div>
+        <div className="editor-actions"><button type="button" className="secondary" onClick={()=>setEditing(null)}>取消</button><button className="primary" disabled={busy}>{busy?'處理中…':'儲存作品'}</button></div>
+      </form>:<div className="admin-list">
+        {items.length===0?<div className="empty-admin">目前還沒有作品。按右上角「新增作品」開始建立作品集。</div>:items.map(item=><div className="admin-row" key={item.id}><img src={item.cover_image} alt=""/><div className="admin-row-info"><strong>{item.title_zh||item.title_en}</strong><span>{categoryNames[item.category]?.zh} · {item.year}</span></div><span className={item.is_published?'status live':'status draft'}>{item.is_published?'已公開':'未公開'}</span><button className="text-button" onClick={()=>editProject(item)}>編輯</button><button className="text-button danger" onClick={()=>deleteProject(item)}>刪除</button></div>)}
+      </div>}
+    </main>
+  </div>;
+}
+
+createRoot(document.getElementById('root')).render(<App />);
