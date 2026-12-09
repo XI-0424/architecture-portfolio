@@ -14,6 +14,21 @@ const categoryNames = {
   visualization:{zh:'3D 渲染',en:'3D Visualization'}
 };
 
+const defaultAppearance = {background_color:'#f7f7f5',text_color:'#20201e',accent_color:'#8c8174',surface_color:'#eaeae6',font_family:'DM Sans',heading_font_family:'DM Sans',heading_size:1,body_size:13};
+const fontChoices = ['DM Sans','Noto Sans TC','Inter','Roboto','Montserrat','Arial','Georgia'];
+function applyAppearance(settings={}) {
+  const v={...defaultAppearance,...settings};
+  const root=document.documentElement;
+  root.style.setProperty('--site-background',v.background_color);
+  root.style.setProperty('--site-text',v.text_color);
+  root.style.setProperty('--site-accent',v.accent_color);
+  root.style.setProperty('--site-surface',v.surface_color);
+  root.style.setProperty('--site-font',`'${v.font_family}', 'Noto Sans TC', sans-serif`);
+  root.style.setProperty('--site-heading-font',`'${v.heading_font_family}', 'Noto Sans TC', sans-serif`);
+  root.style.setProperty('--site-heading-scale',String(Number(v.heading_size)||1));
+  root.style.setProperty('--site-body-size',(Number(v.body_size)||13)+'px');
+}
+
 function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   return path === '/admin' ? <Admin /> : <Portfolio />;
@@ -95,6 +110,8 @@ function Admin() {
   const [items,setItems]=useState([]);
   const [contactForm,setContactForm]=useState({email:'',instagram:'',phone:''});
   const [contactSaving,setContactSaving]=useState(false);
+  const [appearanceForm,setAppearanceForm]=useState(defaultAppearance);
+  const [appearanceSaving,setAppearanceSaving]=useState(false);
   const [editing,setEditing]=useState(null);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
@@ -128,7 +145,7 @@ function Admin() {
   async function loadContactSettings(){
     const {data,error}=await supabase.from('site_settings').select('email,instagram,phone').eq('id',1).maybeSingle();
     if(error){setMessage('載入聯絡資訊失敗：'+error.message);return;}
-    if(data)setContactForm({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});
+    if(data){setContactForm({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setAppearanceForm({...defaultAppearance,...data});}
   }
   async function saveContactSettings(e){
     e.preventDefault();setContactSaving(true);setMessage('');
@@ -136,6 +153,14 @@ function Admin() {
     setContactSaving(false);
     if(error){setMessage('儲存聯絡資訊失敗：'+error.message);return;}
     setMessage('聯絡資訊已儲存。');
+  }
+  async function saveAppearance(e){
+    e.preventDefault();setAppearanceSaving(true);setMessage('');
+    const payload={id:1,...contactForm,...appearanceForm,heading_size:Number(appearanceForm.heading_size)||1,body_size:Number(appearanceForm.body_size)||13,updated_at:new Date().toISOString()};
+    const {error}=await supabase.from('site_settings').upsert(payload);
+    setAppearanceSaving(false);
+    if(error){setMessage('儲存外觀設定失敗：'+error.message);return;}
+    applyAppearance(appearanceForm);setMessage('網站外觀設定已儲存。');
   }
   async function loadItems(){
     const {data,error}=await supabase.from('projects').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
@@ -212,6 +237,25 @@ function Admin() {
     <main className="admin-main">
       <div className="admin-heading"><div><span className="eyebrow">CONTENT MANAGEMENT</span><h1>作品管理</h1><p>管理建築設計、室內設計與 3D 渲染作品。</p></div><button className="primary" onClick={newProject}>＋ 新增作品</button></div>
       {message&&<p className="admin-message">{message}</p>}
+      <form className="editor appearance-editor" onSubmit={saveAppearance}>
+        <div className="editor-title"><h2>網站外觀管理</h2><span>色彩與字體設定</span></div>
+        <div className="form-grid">
+          <label>背景顏色<input type="color" value={appearanceForm.background_color} onChange={e=>setAppearanceForm(v=>({...v,background_color:e.target.value}))}/></label>
+          <label>主要文字顏色<input type="color" value={appearanceForm.text_color} onChange={e=>setAppearanceForm(v=>({...v,text_color:e.target.value}))}/></label>
+          <label>品牌強調色<input type="color" value={appearanceForm.accent_color} onChange={e=>setAppearanceForm(v=>({...v,accent_color:e.target.value}))}/></label>
+          <label>輔助背景顏色<input type="color" value={appearanceForm.surface_color} onChange={e=>setAppearanceForm(v=>({...v,surface_color:e.target.value}))}/></label>
+          <label>主要字體<select value={appearanceForm.font_family} onChange={e=>setAppearanceForm(v=>({...v,font_family:e.target.value}))}>{fontChoices.map(f=><option key={f}>{f}</option>)}</select></label>
+          <label>標題字體<select value={appearanceForm.heading_font_family} onChange={e=>setAppearanceForm(v=>({...v,heading_font_family:e.target.value}))}>{fontChoices.map(f=><option key={f}>{f}</option>)}</select></label>
+          <label>標題大小<select value={appearanceForm.heading_size} onChange={e=>setAppearanceForm(v=>({...v,heading_size:Number(e.target.value)}))}><option value="0.85">較小</option><option value="1">標準</option><option value="1.1">較大</option><option value="1.2">特大</option></select></label>
+          <label>內文字體大小<select value={appearanceForm.body_size} onChange={e=>setAppearanceForm(v=>({...v,body_size:Number(e.target.value)}))}>{[12,13,14,15,16].map(n=><option key={n} value={n}>{n}px</option>)}</select></label>
+        </div>
+        <div className="appearance-preview" style={{background:appearanceForm.background_color,color:appearanceForm.text_color,fontFamily:appearanceForm.font_family}}>
+          <span style={{color:appearanceForm.accent_color}}>LIVE STYLE PREVIEW</span>
+          <h3 style={{fontFamily:appearanceForm.heading_font_family,fontSize:26*Number(appearanceForm.heading_size)}}>Selected Works / 精選作品</h3>
+          <p style={{fontSize:Number(appearanceForm.body_size)}}>Architecture · Interior Design · Visualization</p>
+        </div>
+        <div className="editor-actions"><button className="primary" disabled={appearanceSaving}>{appearanceSaving?'儲存中…':'儲存外觀設定'}</button></div>
+      </form>
       <form className="contact-settings editor" onSubmit={saveContactSettings}>
         <div className="editor-title"><h2>聯絡資訊管理</h2><span className="settings-hint">會同步顯示於網站首頁</span></div>
         <div className="form-grid">
