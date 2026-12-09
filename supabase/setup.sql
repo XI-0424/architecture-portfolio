@@ -86,3 +86,27 @@ create policy "Admins can delete portfolio images" on storage.objects
 
 -- After creating your account in Authentication > Users, add its UUID:
 -- insert into public.admin_users (user_id) values ('PASTE-YOUR-AUTH-USER-UUID-HERE');
+
+
+-- Editable public contact information (managed from /admin).
+create table if not exists public.site_settings (
+  id integer primary key check (id = 1),
+  email text not null default '',
+  instagram text not null default '',
+  phone text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+alter table public.site_settings enable row level security;
+
+drop policy if exists "Public can read site contact settings" on public.site_settings;
+create policy "Public can read site contact settings" on public.site_settings
+  for select to anon, authenticated using (true);
+
+drop policy if exists "Admins can insert site contact settings" on public.site_settings;
+create policy "Admins can insert site contact settings" on public.site_settings
+  for insert to authenticated with check (public.is_portfolio_admin());
+
+drop policy if exists "Admins can update site contact settings" on public.site_settings;
+create policy "Admins can update site contact settings" on public.site_settings
+  for update to authenticated using (public.is_portfolio_admin()) with check (public.is_portfolio_admin());
