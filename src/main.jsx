@@ -143,7 +143,7 @@ function Admin() {
   useEffect(()=>{if(isAdmin){loadItems();loadContactSettings();}},[isAdmin]);
 
   async function loadContactSettings(){
-    const {data,error}=await supabase.from('site_settings').select('email,instagram,phone').eq('id',1).maybeSingle();
+    const {data,error}=await supabase.from('site_settings').select('*').eq('id',1).maybeSingle();
     if(error){setMessage('載入聯絡資訊失敗：'+error.message);return;}
     if(data){setContactForm({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setAppearanceForm({...defaultAppearance,...data});}
   }
