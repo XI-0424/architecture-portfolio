@@ -40,8 +40,8 @@ function Portfolio() {
         else setProjects(data || []);
         setLoading(false);
       });
-    supabase.from('site_settings').select('email,instagram,phone').eq('id',1).maybeSingle()
-      .then(({data})=>{if(alive&&data)setContactSettings({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});});
+    supabase.from('site_settings').select('*').eq('id',1).maybeSingle()
+      .then(({data})=>{if(alive&&data){setContactSettings({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});applyAppearance(data);}});
     return ()=>{alive=false;};
   },[]);
 
