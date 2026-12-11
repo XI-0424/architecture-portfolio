@@ -275,3 +275,48 @@
   .portfolio-v2 *, .portfolio-v2 *:before,.portfolio-v2 *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   [data-reveal],.project-card-v2{opacity:1;transform:none}
 }
+
+
+/* XI 2.0 — dedicated project detail pages */
+.project-detail-v2{--v2-bg:#171717;--v2-text:#f0ede7;--v2-muted:#a29d94;--v2-line:#3a3936;min-height:100vh;background:var(--v2-bg);color:var(--v2-text);font-family:'DM Sans','Noto Sans TC',sans-serif}
+.detail-nav-v2{height:82px;padding:0 6vw;border-bottom:1px solid var(--v2-line);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;background:rgba(23,23,23,.94);backdrop-filter:blur(14px)}
+.detail-nav-v2>span,.detail-nav-v2>div,.detail-nav-v2>div a,.detail-nav-v2 button{font-size:9px;letter-spacing:.14em;color:var(--v2-muted)}
+.detail-nav-v2>div{display:flex;align-items:center;gap:28px}
+.detail-nav-v2 button{border:0;background:none;cursor:pointer}
+.detail-heading-v2{padding:clamp(65px,9vw,125px) 12vw 48px}
+.detail-kicker-v2{display:flex;justify-content:space-between;color:var(--v2-muted);font-size:9px;letter-spacing:.15em}
+.detail-heading-v2 h1{font-family:Georgia,'Noto Serif TC',serif;font-size:clamp(55px,9vw,120px);font-weight:400;letter-spacing:-.07em;line-height:1.03;margin:48px 0 15px}
+.detail-heading-v2>p{color:#b7b1a8;font-size:12px;letter-spacing:.04em;margin:0}
+.detail-cover-v2{margin:0 6vw;position:relative;height:min(70vh,820px);min-height:300px;background:#252421}
+.detail-cover-v2 img{width:100%;height:100%;display:block;object-fit:contain}
+.detail-cover-v2 figcaption,.detail-gallery-v2 figure figcaption{display:flex;justify-content:space-between;color:#aaa49b;font-size:8px;letter-spacing:.14em;padding-top:12px}
+.detail-description-v2{display:grid;grid-template-columns:1fr 2fr;gap:6vw;padding:clamp(90px,12vw,160px) 12vw}
+.detail-description-v2 h2{font-family:Georgia,'Noto Serif TC',serif;font-size:clamp(32px,4vw,52px);font-weight:400;letter-spacing:-.05em;margin:0 0 22px}
+.detail-description-v2 p{font-size:13px;line-height:2.15;color:#b8b2a9;max-width:650px;white-space:pre-line;margin:0}
+.detail-gallery-v2{padding:0 6vw 100px}
+.detail-gallery-label-v2{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--v2-line);padding:17px 0 28px}
+.detail-gallery-label-v2>span:last-child{font-size:8px;letter-spacing:.14em;color:var(--v2-muted)}
+.detail-gallery-v2 figure{margin:0 0 45px}
+.detail-gallery-v2 figure img{display:block;width:100%;height:auto;max-height:110vh;object-fit:contain;background:#222}
+.detail-pagination-v2{margin:0 6vw;border-top:1px solid var(--v2-line);padding:27px 0 80px;display:flex;justify-content:space-between;gap:24px}
+.detail-pagination-v2>div{max-width:48%}
+.detail-pagination-v2 a{display:flex;flex-direction:column;gap:12px}
+.detail-pagination-v2 a span,.pagination-muted-v2{font-size:8px;letter-spacing:.14em;color:var(--v2-muted)}
+.detail-pagination-v2 a strong{font-family:Georgia,'Noto Serif TC',serif;font-size:clamp(21px,3vw,34px);font-weight:400}
+.pagination-next-v2{text-align:right}
+.detail-state-v2{min-height:65vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 6vw}
+.detail-state-v2 h1{font-family:Georgia,'Noto Serif TC',serif;font-size:clamp(38px,7vw,78px);font-weight:400;margin:25px 0}
+.detail-back-v2{font-size:9px;letter-spacing:.14em;border-bottom:1px solid #777;padding-bottom:10px;margin-top:15px}
+@media(max-width:620px){
+  .detail-nav-v2{height:68px;padding:0 5vw}
+  .detail-nav-v2>div{gap:15px}
+  .detail-heading-v2{padding:70px 5vw 30px}
+  .detail-kicker-v2{font-size:7px;gap:12px}
+  .detail-heading-v2 h1{font-size:clamp(48px,12vw,72px);margin:38px 0 12px}
+  .detail-cover-v2{margin:0 5vw;height:56vh;min-height:270px}
+  .detail-description-v2{grid-template-columns:1fr;gap:32px;padding:85px 5vw}
+  .detail-description-v2 h2{font-size:37px}
+  .detail-gallery-v2{padding:0 5vw 70px}
+  .detail-gallery-v2 figure{margin-bottom:28px}
+  .detail-pagination-v2{margin:0 5vw;padding-bottom:60px}
+}
