@@ -56,51 +56,104 @@ function Portfolio() {
         setLoading(false);
       });
     supabase.from('site_settings').select('*').eq('id',1).maybeSingle()
-      .then(({data})=>{if(alive&&data){setContactSettings({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});applyAppearance(data);}});
+      .then(({data})=>{if(alive&&data){setContactSettings({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});}});
     return ()=>{alive=false;};
   },[]);
 
   const visible=useMemo(()=>projects.filter(p=>filter==='all'||p.category===filter),[projects,filter]);
+  useEffect(()=>{
+    const nodes=document.querySelectorAll('[data-reveal]');
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      nodes.forEach(node=>node.classList.add('is-visible'));
+      return;
+    }
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}
+      });
+    },{threshold:0.12,rootMargin:'0px 0px -40px 0px'});
+    nodes.forEach(node=>observer.observe(node));
+    return ()=>observer.disconnect();
+  },[loading,filter,visible.length]);
+
   const labels=en
-    ? {work:'WORK',about:'ABOUT',contact:'CONTACT',eyebrow:'SELECTED WORKS',intro:'An independent portfolio exploring architecture, interior spaces and visual storytelling.',all:'All projects',aboutTitle:'A study of space.',aboutText:'Interested in the relationship between architecture, material, light and everyday life. This portfolio is a growing collection of design explorations and visual studies.',contactTitle:'Have a project in mind?',contactText:'For collaborations, inquiries and conversations.',rights:'ALL RIGHTS RESERVED.',empty:'Projects will be added soon.'}
-    : {work:'作品',about:'關於',contact:'聯絡',eyebrow:'精選作品',intro:'專注於建築、室內空間與視覺敘事的個人作品集。',all:'全部作品',aboutTitle:'關於空間的探索。',aboutText:'關注建築、材質、光線與日常生活之間的關係。這裡持續收錄設計探索、空間規劃與視覺研究作品。',contactTitle:'有合作想法嗎？',contactText:'歡迎交流設計合作與專案洽詢。',rights:'保留所有權利。',empty:'作品即將陸續上架。'};
-  return <div>
-    <header className="nav">
-      <a className="brand" href="/">XI<span> / PORTFOLIO</span></a>
-      <nav><a href="#work">{labels.work}</a><a href="#about">{labels.about}</a><a href="#contact">{labels.contact}</a></nav>
-      <button className="lang" onClick={()=>setLang(en?'zh':'en')}>{en?'中':'EN'} <span>↗</span></button>
+    ? {work:'WORK',about:'ABOUT',contact:'CONTACT',eyebrow:'SELECTED WORKS',intro:'An independent portfolio exploring architecture, interior spaces and visual storytelling.',all:'All',aboutTitle:'A study of space.',aboutText:'An ongoing exploration of architecture, material, light and the quiet moments that shape everyday life.',contactTitle:'Let’s create something.',contactText:'For collaborations, inquiries and conversations.',rights:'ALL RIGHTS RESERVED.',empty:'New projects are on the way.',explore:'EXPLORE SELECTED WORKS',index:'PROJECT INDEX',discipline:'DISCIPLINES',location:'BASED IN TAIWAN'}
+    : {work:'作品',about:'關於',contact:'聯絡',eyebrow:'精選作品',intro:'以建築、室內空間與視覺敘事，探索形式、材質與光線之間的關係。',all:'全部',aboutTitle:'關於空間的探索。',aboutText:'持續探索建築、材質、光線與日常生活之間的關係，將設計思考轉化為空間體驗。',contactTitle:'一起創造新的可能。',contactText:'歡迎設計合作、專案洽詢與交流。',rights:'保留所有權利。',empty:'更多作品即將上架。',explore:'探索精選作品',index:'作品索引',discipline:'設計領域',location:'台灣'};
+  const heroProject=projects[0]||sampleProjects[0];
+  const projectTitle=(p)=>en?(p.title_en||p.title_zh):(p.title_zh||p.title_en);
+  const projectSubtitle=(p)=>en?(p.subtitle_en||p.subtitle_zh):(p.subtitle_zh||p.subtitle_en);
+  const projectDescription=(p)=>en?(p.description_en||p.description_zh):(p.description_zh||p.description_en);
+
+  return <div className="portfolio-v2">
+    <header className="site-nav-v2">
+      <a className="brand-v2" href="/" aria-label="XI home">XI<span>.</span></a>
+      <div className="nav-center-v2">ARCHITECTURE <i>—</i> INTERIOR <i>—</i> VISUALIZATION</div>
+      <nav className="nav-links-v2">
+        <a href="#work">{labels.work}</a><a href="#about">{labels.about}</a><a href="#contact">{labels.contact}</a>
+      </nav>
+      <button className="lang-v2" onClick={()=>setLang(en?'zh':'en')}>{en?'中':'EN'} <span>↗</span></button>
     </header>
     <main>
-      <section className="hero">
-        <div className="hero-meta"><span>INDEPENDENT DESIGN PORTFOLIO</span><span>TAIWAN · 2026</span></div>
-        <h1>{(en?'Spaces shaped by light,\nmaterial and time.':'以光線、材質與時間，\n描繪空間的樣貌。').split('\n').map((line,i)=><React.Fragment key={i}>{line}{i===0&&<br/>}</React.Fragment>)}</h1>
-        <div className="hero-bottom"><p>{labels.intro}</p><a href="#work" className="scroll">SCROLL TO EXPLORE <span>↓</span></a></div>
-        <div className="hero-image"><img src={projects[0]?.cover_image || sampleProjects[0].cover_image} alt="Architecture portfolio cover"/><span>01 — SPATIAL STUDY</span></div>
-      </section>
-      <section id="work" className="work section">
-        <div className="section-head"><div><span className="eyebrow">01 / {labels.eyebrow}</span><h2>{en?'Selected projects':'精選專案'}</h2></div><span className="count">({String(visible.length).padStart(2,'0')})</span></div>
-        <div className="filters">
-          <button className={filter==='all'?'selected':''} onClick={()=>setFilter('all')}>{labels.all}</button>
-          {Object.entries(categoryNames).map(([id,name])=><button key={id} className={filter===id?'selected':''} onClick={()=>setFilter(id)}>{name[lang]}</button>)}
+      <section className="hero-v2">
+        <div className="hero-kicker-v2"><span>INDEPENDENT DESIGN PORTFOLIO</span><span>TAIWAN · EST. 2026</span></div>
+        <div className="hero-title-wrap-v2">
+          <h1>{en?<>Spaces<span className="hero-period">.</span><br/><em>Forms.</em> Experiences.</>:<>空間<span className="hero-period">。</span><br/><em>形式與</em>感知。</>}</h1>
+          <div className="hero-intro-v2"><span className="micro-label-v2">{labels.discipline}</span><p>{labels.intro}</p><a href="#work">{labels.explore} <span>↘</span></a></div>
         </div>
-        {loading ? <p className="empty">Loading projects…</p> : visible.length ? <div className="project-grid">{visible.map((p,i)=><button className="project" key={p.id} onClick={()=>setActive(p)}>
-          <div className="project-image"><img src={p.cover_image} alt={en?(p.title_en||p.title_zh):(p.title_zh||p.title_en)}/><span>↗</span></div>
-          <div className="project-info"><div><span className="project-no">{String(i+1).padStart(2,'0')} / {(categoryNames[p.category]?.en||p.category).toUpperCase()}</span><h3>{en?(p.title_en||p.title_zh):(p.title_zh||p.title_en)}</h3><p>{en?(p.subtitle_en||p.subtitle_zh):(p.subtitle_zh||p.subtitle_en)}</p></div><span className="year">{p.year}</span></div>
-        </button>)}</div> : <p className="empty">{labels.empty}</p>}
-        {notice && <p className="notice">{notice}</p>}
+        <a className="hero-image-v2" href="#work" aria-label={labels.explore}>
+          <img src={heroProject.cover_image||sampleProjects[0].cover_image} alt={projectTitle(heroProject)} fetchPriority="high"/>
+          <span className="hero-image-caption-v2"><b>01</b> / FEATURED STUDY</span>
+          <span className="hero-image-arrow-v2">↗</span>
+        </a>
+        <div className="hero-foot-v2"><span>ARCHITECTURE / INTERIOR / VISUALIZATION</span><span>SCROLL TO EXPLORE ↓</span></div>
       </section>
-      <section id="about" className="about section"><span className="eyebrow">02 / {labels.about}</span><div className="about-content"><h2>{labels.aboutTitle}</h2><p>{labels.aboutText}</p></div><div className="about-note"><span>DESIGN APPROACH</span><span>SPACE / FORM / MATERIAL / LIGHT</span></div></section>
-      <section id="contact" className="contact section"><span className="eyebrow">03 / {labels.contact}</span><h2>{labels.contactTitle}</h2><p>{labels.contactText}</p><div className="contact-links">
-        {contactSettings.email&&<a href={`mailto:${contactSettings.email}`} className="email">{contactSettings.email} ↗</a>}
-        {contactSettings.instagram&&<a href={contactSettings.instagram.startsWith('http')?contactSettings.instagram:`https://www.instagram.com/${contactSettings.instagram.replace(/^@/,'')}/`} target="_blank" rel="noreferrer">Instagram ↗</a>}
-        {contactSettings.phone&&<a href={`tel:${contactSettings.phone.replace(/[^+\\d]/g,'')}`}>{contactSettings.phone}</a>}
-      </div></section>
+
+      <section id="work" className="work-v2">
+        <div className="section-heading-v2" data-reveal>
+          <div><span className="micro-label-v2">01 / {labels.eyebrow}</span><h2>{en?'Selected works':'精選作品'}</h2></div>
+          <span className="work-total-v2">{String(visible.length).padStart(2,'0')} <i>/</i> {String(projects.length).padStart(2,'0')}</span>
+        </div>
+        <div className="work-toolbar-v2">
+          <span>{labels.index}</span>
+          <div className="filters-v2">
+            <button className={filter==='all'?'selected':''} onClick={()=>setFilter('all')}>{labels.all}</button>
+            {Object.entries(categoryNames).map(([id,name])=><button key={id} className={filter===id?'selected':''} onClick={()=>setFilter(id)}>{name[lang]}</button>)}
+          </div>
+        </div>
+        {loading?<p className="empty-v2">CURATING THE COLLECTION…</p>:visible.length?
+          <div className="project-grid-v2">{visible.map((p,i)=><button className="project-card-v2" key={p.id} onClick={()=>setActive(p)} data-reveal>
+            <div className="project-image-v2"><img src={p.cover_image} alt={projectTitle(p)} loading="lazy"/><span className="project-open-v2">↗</span><span className="project-index-v2">{String(i+1).padStart(2,'0')}</span></div>
+            <div className="project-info-v2"><div><span className="project-category-v2">{(categoryNames[p.category]?.en||p.category||'PROJECT').toUpperCase()} <i>—</i> {p.year||'—'}</span><h3>{projectTitle(p)}</h3><p>{projectSubtitle(p)}</p></div><span className="project-link-v2">VIEW PROJECT ↗</span></div>
+          </button>)}</div>:<p className="empty-v2">{labels.empty}</p>}
+        {notice&&<p className="notice-v2">{notice}</p>}
+      </section>
+
+      <section id="about" className="about-v2">
+        <div className="about-label-v2" data-reveal><span className="micro-label-v2">02 / {labels.about}</span><span className="about-coordinate-v2">SPACE / FORM / MATERIAL / LIGHT</span></div>
+        <div className="about-content-v2" data-reveal><h2>{labels.aboutTitle}</h2><p>{labels.aboutText}</p><div className="about-rule-v2"><span>DESIGN APPROACH</span><span>01 — 04</span></div></div>
+      </section>
+
+      <section id="contact" className="contact-v2">
+        <span className="micro-label-v2" data-reveal>03 / {labels.contact}</span>
+        <div className="contact-layout-v2" data-reveal><div><h2>{en?<>Let’s make<br/><em>space</em> matter.</>:<>讓空間<br/><em>成為</em>體驗。</>}</h2><p>{labels.contactText}</p></div>
+          <div className="contact-details-v2"><span className="micro-label-v2">{labels.location}</span>
+            {contactSettings.email&&<a href={'mailto:'+contactSettings.email}>{contactSettings.email} ↗</a>}
+            {contactSettings.instagram&&<a href={contactSettings.instagram.startsWith('http')?contactSettings.instagram:'https://www.instagram.com/'+contactSettings.instagram.replace(/^@/,'')+'/'} target="_blank" rel="noreferrer">INSTAGRAM ↗</a>}
+            {contactSettings.phone&&<a href={'tel:'+contactSettings.phone.replace(/[^+\d]/g,'')}>{contactSettings.phone}</a>}
+          </div>
+        </div>
+      </section>
     </main>
-    <footer><a className="brand" href="/">XI<span> / PORTFOLIO</span></a><span>© 2026 XI — {labels.rights}</span><a href="#">BACK TO TOP ↑</a></footer>
-    {active&&<div className="modal" role="dialog" aria-modal="true"><button className="close" onClick={()=>setActive(null)}>CLOSE ✕</button><img src={active.cover_image} alt={active.title_en||active.title_zh}/><div className="modal-copy"><span>{categoryNames[active.category]?.[lang]} · {active.year}</span><h2>{en?(active.title_en||active.title_zh):(active.title_zh||active.title_en)}</h2><p>{en?(active.description_en||active.description_zh):(active.description_zh||active.description_en)}</p></div>{(active.gallery||[]).length>0&&<div className="gallery">{active.gallery.map((url,i)=><img key={url+i} src={url} alt={'Gallery '+(i+1)}/>)}</div>}</div>}
+    <footer className="footer-v2"><a className="brand-v2" href="/">XI<span>.</span></a><span>© 2026 XI — {labels.rights}</span><a href="#top" onClick={e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});}}>BACK TO TOP ↑</a></footer>
+    {active&&<div className="project-modal-v2" role="dialog" aria-modal="true" aria-label={projectTitle(active)}>
+      <div className="modal-bar-v2"><a className="brand-v2" href="/">XI<span>.</span></a><button onClick={()=>setActive(null)}>CLOSE <b>×</b></button></div>
+      <div className="modal-hero-v2"><img src={active.cover_image} alt={projectTitle(active)}/><span>{(categoryNames[active.category]?.en||active.category).toUpperCase()} / {active.year}</span></div>
+      <div className="modal-copy-v2"><span className="micro-label-v2">PROJECT / {String(projects.findIndex(p=>p.id===active.id)+1).padStart(2,'0')}</span><h2>{projectTitle(active)}</h2><p>{projectDescription(active)}</p></div>
+      {(active.gallery||[]).length>0&&<div className="modal-gallery-v2">{active.gallery.map((url,i)=><img key={url+i} src={url} alt={projectTitle(active)+' — '+(i+1)} loading="lazy"/>)}</div>}
+      <div className="modal-end-v2"><button onClick={()=>{const i=projects.findIndex(p=>p.id===active.id);setActive(projects[(i+1)%projects.length]);window.scrollTo(0,0);}}>NEXT PROJECT ↗</button></div>
+    </div>}
   </div>;
 }
-
 function Admin() {
   const [session,setSession]=useState(null);
   const [email,setEmail]=useState('');
