@@ -31,7 +31,12 @@ function applyAppearance(settings={}) {
 
 function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  return path === '/admin' ? <Admin /> : <Portfolio />;
+  if (path === '/admin') return <Admin />;
+  if (path.startsWith('/project/')) {
+    const id = decodeURIComponent(path.slice('/project/'.length));
+    return id ? <ProjectDetail projectId={id} /> : <Portfolio />;
+  }
+  return <Portfolio />;
 }
 
 function Portfolio() {
@@ -121,7 +126,7 @@ function Portfolio() {
           </div>
         </div>
         {loading?<p className="empty-v2">CURATING THE COLLECTION…</p>:visible.length?
-          <div className="project-grid-v2">{visible.map((p,i)=><button className="project-card-v2" key={p.id} onClick={()=>setActive(p)} data-reveal>
+          <div className="project-grid-v2">{visible.map((p,i)=><button className="project-card-v2" key={p.id} onClick={()=>{window.location.href='/project/'+encodeURIComponent(p.id)}} data-reveal>
             <div className="project-image-v2"><img src={p.cover_image} alt={projectTitle(p)} loading="lazy"/><span className="project-open-v2">↗</span><span className="project-index-v2">{String(i+1).padStart(2,'0')}</span></div>
             <div className="project-info-v2"><div><span className="project-category-v2">{(categoryNames[p.category]?.en||p.category||'PROJECT').toUpperCase()} <i>—</i> {p.year||'—'}</span><h3>{projectTitle(p)}</h3><p>{projectSubtitle(p)}</p></div><span className="project-link-v2">VIEW PROJECT ↗</span></div>
           </button>)}</div>:<p className="empty-v2">{labels.empty}</p>}
@@ -154,6 +159,80 @@ function Portfolio() {
     </div>}
   </div>;
 }
+
+function ProjectDetail({projectId}) {
+  const [project,setProject]=useState(null);
+  const [projects,setProjects]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [lang,setLang]=useState('zh');
+  const [error,setError]=useState(false);
+  const en=lang==='en';
+
+  useEffect(()=>{
+    let alive=true;
+    const load=async()=>{
+      if(!isSupabaseConfigured){
+        const found=sampleProjects.find(p=>p.id===projectId);
+        if(alive){setProject(found||null);setProjects(sampleProjects);setLoading(false);setError(!found);}
+        return;
+      }
+      const [{data:detailData,error:detailError},{data:listData}] = await Promise.all([
+        supabase.from('projects').select('*').eq('id',projectId).eq('is_published',true).maybeSingle(),
+        supabase.from('projects').select('id,title_zh,title_en,category,year,cover_image').eq('is_published',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false})
+      ]);
+      if(!alive)return;
+      if(detailError){setError(true);setProject(null);}
+      else {setProject(detailData||null);setError(!detailData);}
+      setProjects(listData||[]);
+      setLoading(false);
+    };
+    load().catch(()=>{if(alive){setError(true);setLoading(false);}});
+    return ()=>{alive=false;};
+  },[projectId]);
+
+  useEffect(()=>{
+    if(project){
+      const title=project.title_zh||project.title_en||'Project';
+      document.title=title+' — XI Architecture';
+      window.scrollTo(0,0);
+    }
+  },[project]);
+
+  const title=p=>en?(p.title_en||p.title_zh):(p.title_zh||p.title_en);
+  const subtitle=p=>en?(p.subtitle_en||p.subtitle_zh):(p.subtitle_zh||p.subtitle_en);
+  const description=p=>en?(p.description_en||p.description_zh):(p.description_zh||p.description_en);
+  const currentIndex=projects.findIndex(p=>p.id===projectId);
+  const previous=currentIndex>0?projects[currentIndex-1]:null;
+  const next=currentIndex>=0&&currentIndex<projects.length-1?projects[currentIndex+1]:null;
+  const gallery=Array.isArray(project?.gallery)?project.gallery:[];
+  const category=project?((categoryNames[project.category]?.en)||project.category||'PROJECT'):'PROJECT';
+
+  if(loading)return <div className="project-detail-v2"><header className="detail-nav-v2"><a className="brand-v2" href="/">XI<span>.</span></a><span>PROJECT / LOADING</span></header><div className="detail-state-v2">LOADING PROJECT…</div></div>;
+  if(error||!project)return <div className="project-detail-v2"><header className="detail-nav-v2"><a className="brand-v2" href="/">XI<span>.</span></a><a href="/">BACK TO HOME ↗</a></header><div className="detail-state-v2"><span className="micro-label-v2">404 / PROJECT NOT FOUND</span><h1>{en?'This project is unavailable.':'找不到這個作品。'}</h1><a className="detail-back-v2" href="/">{en?'RETURN TO HOME':'返回作品首頁'} ↗</a></div></div>;
+
+  return <div className="project-detail-v2">
+    <header className="detail-nav-v2"><a className="brand-v2" href="/">XI<span>.</span></a><div><a href="/">ALL WORKS</a><button onClick={()=>setLang(en?'zh':'en')}>{en?'中':'EN'} ↗</button></div></header>
+    <main>
+      <section className="detail-heading-v2">
+        <div className="detail-kicker-v2"><span>PROJECT / {String(Math.max(currentIndex,0)+1).padStart(2,'0')}</span><span>{category} — {project.year||'—'}</span></div>
+        <h1>{title(project)}</h1>
+        {subtitle(project)&&<p>{subtitle(project)}</p>}
+      </section>
+      <figure className="detail-cover-v2"><img src={project.cover_image} alt={title(project)} fetchPriority="high"/><figcaption><span>XI / SELECTED PROJECT</span><span>{project.year||'—'}</span></figcaption></figure>
+      <section className="detail-description-v2">
+        <span className="micro-label-v2">PROJECT STATEMENT</span>
+        <div><h2>{en?'Design narrative':'設計概念'}</h2><p>{description(project)|| (en?'A selected study in space, form and material.':'以空間、形式與材質為核心的設計探索。')}</p></div>
+      </section>
+      {gallery.length>0&&<section className="detail-gallery-v2"><div className="detail-gallery-label-v2"><span className="micro-label-v2">VISUAL DOCUMENTATION</span><span>{String(gallery.length).padStart(2,'0')} IMAGES</span></div>{gallery.map((url,i)=><figure key={url+i}><img src={url} alt={title(project)+' — '+(i+1)} loading="lazy"/><figcaption><span>{String(i+1).padStart(2,'0')}</span><span>{category}</span></figcaption></figure>)}</section>}
+      <nav className="detail-pagination-v2">
+        <div>{previous?<a href={'/project/'+encodeURIComponent(previous.id)}><span>← PREVIOUS PROJECT</span><strong>{title(previous)}</strong></a>:<span className="pagination-muted-v2">← FIRST PROJECT</span>}</div>
+        <div className="pagination-next-v2">{next?<a href={'/project/'+encodeURIComponent(next.id)}><span>NEXT PROJECT →</span><strong>{title(next)}</strong></a>:<span className="pagination-muted-v2">LAST PROJECT →</span>}</div>
+      </nav>
+    </main>
+    <footer className="footer-v2"><a className="brand-v2" href="/">XI<span>.</span></a><span>© 2026 XI — ALL RIGHTS RESERVED.</span><a href="/">BACK TO INDEX ↑</a></footer>
+  </div>;
+}
+
 function Admin() {
   const [session,setSession]=useState(null);
   const [email,setEmail]=useState('');
