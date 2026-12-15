@@ -93,7 +93,7 @@ function Portfolio() {
         </div>
         {loading ? <p className="empty">Loading projects…</p> : visible.length ? <div className={`project-grid ${filter==='photography'?'photography-grid':''}`}>{visible.map((p,i)=><button className="project" key={p.id} onClick={()=>setActive(p)}>
           <div className="project-image"><img src={p.cover_image} alt={en?(p.title_en||p.title_zh):(p.title_zh||p.title_en)}/><span>↗</span></div>
-          <div className="project-info"><div><span className="project-no">{String(i+1).padStart(2,'0')} / {(categoryNames[p.category]?.en||p.category).toUpperCase()}</span><h3>{en?(p.title_en||p.title_zh):(p.title_zh||p.title_en)}</h3><p>{en?(p.subtitle_en||p.subtitle_zh):(p.subtitle_zh||p.subtitle_en)}</p></div><span className="year">{p.year}</span></div>
+          <div className="project-info"><div><span className="project-no">{String(i+1).padStart(2,'0')} / {(categoryNames[p.category]?.en||p.category).toUpperCase()}</span><h3 className="project-title-bilingual"><span>{p.title_zh||p.title_en}</span>{p.title_en&&p.title_zh&&<span className="project-title-en">{p.title_en}</span>}</h3>{(p.subtitle_zh||p.subtitle_en)&&<p className="project-subtitle-bilingual">{p.subtitle_zh||p.subtitle_en}{p.subtitle_zh&&p.subtitle_en&&<span>{p.subtitle_en}</span>}</p>}</div><span className="year">{p.year}</span></div>
         </button>)}</div> : <p className="empty">{labels.empty}</p>}
         {notice && <p className="notice">{notice}</p>}
       </section>
@@ -105,7 +105,7 @@ function Portfolio() {
       </div></section>
     </main>
     <footer><a className="brand" href="/">XI<span> / PORTFOLIO</span></a><span>© 2026 XI — {labels.rights}</span><a href="#">BACK TO TOP ↑</a></footer>
-    {active&&<div className="modal" role="dialog" aria-modal="true"><button className="close" onClick={()=>setActive(null)}>CLOSE ✕</button><img src={active.cover_image} alt={active.title_en||active.title_zh}/><div className="modal-copy"><span>{categoryNames[active.category]?.[lang]} · {active.year}</span><h2>{en?(active.title_en||active.title_zh):(active.title_zh||active.title_en)}</h2><p>{en?(active.description_en||active.description_zh):(active.description_zh||active.description_en)}</p></div>{(active.gallery||[]).length>0&&<div className="gallery">{active.gallery.map((url,i)=><img key={url+i} src={url} alt={'Gallery '+(i+1)}/>)}</div>}</div>}
+    {active&&<div className="modal" role="dialog" aria-modal="true"><button className="close" onClick={()=>setActive(null)}>CLOSE ✕</button><img src={active.cover_image} alt={active.title_en||active.title_zh}/><div className="modal-copy"><span>{categoryNames[active.category]?.[lang]} · {active.year}</span><h2 className="modal-title-bilingual"><span>{active.title_zh||active.title_en}</span>{active.title_en&&active.title_zh&&<span className="modal-title-en">{active.title_en}</span>}</h2>{(active.description_zh||active.description_en)&&<div className="modal-description-bilingual">{active.description_zh&&<p>{active.description_zh}</p>}{active.description_en&&<p>{active.description_en}</p>}</div>}</div>{(active.gallery||[]).length>0&&<div className="gallery">{active.gallery.map((url,i)=><img key={url+i} src={url} alt={'Gallery '+(i+1)}/>)}</div>}</div>}
   </div>;
 }
 
