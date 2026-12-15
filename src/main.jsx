@@ -203,7 +203,9 @@ function Admin() {
     const {data}=supabase.storage.from('portfolio-images').getPublicUrl(path);
     setProfileForm(v=>({...v,profile_photo:data.publicUrl}));setBusy(false);setMessage('個人照片已上傳，請記得儲存個人介紹。');
   }
-  function addExperience(){setProfileForm(v=>({...v,experience:[...v.experience,{period:'',company:'',company_en:'',role:'',role_en:'',description:'',description_en:''}]}));}\n  function addSkill(){setProfileForm(v=>({...v,professional_skills:[...v.professional_skills,{name_zh:'',name_en:'',category_zh:'',category_en:''}]}));}\n  function updateSkill(index,key,value){setProfileForm(v=>({...v,professional_skills:v.professional_skills.map((item,i)=>i===index?{...item,[key]:value}:item)}));}\n  function removeSkill(index){setProfileForm(v=>({...v,professional_skills:v.professional_skills.filter((_,i)=>i!==index)}));}
+  function addExperience(){setProfileForm(v=>({...v,experience:[...v.experience,{period:'',company:'',company_en:'',role:'',role_en:'',description:'',description_en:''}]}));}\n  function addSkill(){setProfileForm(v=>({...v,professional_skills:[...v.professional_skills,{name_zh:'',name_en:'',category_zh:'',category_en:''}]}));}
+  function updateSkill(index,key,value){setProfileForm(v=>({...v,professional_skills:v.professional_skills.map((item,i)=>i===index?{...item,[key]:value}:item)}));}
+  function removeSkill(index){setProfileForm(v=>({...v,professional_skills:v.professional_skills.filter((_,i)=>i!==index)}));}
   function updateExperience(index,key,value){setProfileForm(v=>({...v,experience:v.experience.map((item,i)=>i===index?{...item,[key]:value}:item)}));}
   function removeExperience(index){setProfileForm(v=>({...v,experience:v.experience.filter((_,i)=>i!==index)}));}
   async function saveAppearance(e){
