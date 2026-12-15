@@ -201,3 +201,23 @@
 .hero-empty{padding:18px 0}
 @media(prefers-reduced-motion:reduce){.hero-image img{transition:none}}
 @media(max-width:700px){.hero-admin-item{gap:8px}.hero-admin-item img{width:76px;height:58px}.hero-admin-item .text-button{padding:4px;font-size:10px}}
+
+
+/* Professional skills and design philosophy */
+.philosophy-block,.skills-block{margin-top:64px;max-width:900px}
+.philosophy-block>p{max-width:760px;margin:20px 0 0;font-size:clamp(17px,2vw,23px);line-height:1.9;letter-spacing:-.02em;color:#4f4f49;white-space:pre-line}
+.skills-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin-top:18px;border-top:1px solid #c9c9c2}
+.skill-item{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:17px 0;border-bottom:1px solid #c9c9c2}
+.skill-item>span{font-size:15px}
+.skill-item small{font-size:10px;color:#85857e;letter-spacing:.04em;text-align:right}
+.skills-admin-head{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0 10px;border-top:1px solid #e5e5df}
+.skills-admin-head h3{font-size:15px;font-weight:500;margin:0 0 6px}
+.skills-admin-head p{font-size:11px;color:#888;margin:0;line-height:1.7}
+.skill-editor{border:1px solid #e5e5df;padding:18px;margin:14px 0}
+@media(max-width:700px){
+ .philosophy-block,.skills-block{margin-top:44px}
+ .skills-list{grid-template-columns:1fr}
+ .skill-item{padding:14px 0}
+ .skills-admin-head{align-items:flex-start;flex-direction:column}
+ .skill-editor{padding:14px}
+}
