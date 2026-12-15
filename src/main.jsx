@@ -43,7 +43,7 @@ function Portfolio() {
   const [loading,setLoading]=useState(isSupabaseConfigured);
   const [notice,setNotice]=useState('');
   const [contactSettings,setContactSettings]=useState({email:'',instagram:'',phone:''});
-  const [profileSettings,setProfileSettings]=useState({profile_photo:'',bio_zh:'',bio_en:'',experience:[]});
+  const [profileSettings,setProfileSettings]=useState({profile_photo:'',bio_zh:'',bio_en:'',experience:[],professional_skills:[],philosophy_zh:'',philosophy_en:''});
   const [heroImages,setHeroImages]=useState([]);
   const [heroIndex,setHeroIndex]=useState(0);
   const [heroSettingsReady,setHeroSettingsReady]=useState(!isSupabaseConfigured);
@@ -61,7 +61,7 @@ function Portfolio() {
         setLoading(false);
       });
     supabase.from('site_settings').select('*').eq('id',1).maybeSingle()
-      .then(({data})=>{if(alive){if(data){setContactSettings({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setProfileSettings({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[]});setHeroImages(Array.isArray(data.hero_images)?data.hero_images:[]);applyAppearance(data);}setHeroSettingsReady(true);}});
+      .then(({data})=>{if(alive){if(data){setContactSettings({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setProfileSettings({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[],professional_skills:Array.isArray(data.professional_skills)?data.professional_skills:[],philosophy_zh:data.philosophy_zh||'',philosophy_en:data.philosophy_en||''});setHeroImages(Array.isArray(data.hero_images)?data.hero_images:[]);applyAppearance(data);}setHeroSettingsReady(true);}});
     return ()=>{alive=false;};
   },[]);
 
@@ -97,7 +97,7 @@ function Portfolio() {
         </button>)}</div> : <p className="empty">{labels.empty}</p>}
         {notice && <p className="notice">{notice}</p>}
       </section>
-      <section id="about" className="about section"><span className="eyebrow">02 / {labels.about}</span><div className="about-content"><h2>{en?'About the designer':'關於設計者'}</h2><div className="profile-layout">{profileSettings.profile_photo&&<img className="profile-photo" src={profileSettings.profile_photo} alt={en?'Portrait of the designer':'設計者個人照片'}/>}<div className="profile-copy"><p>{(en?profileSettings.bio_en:profileSettings.bio_zh)||labels.aboutText}</p><span className="profile-caption">XI DESIGN / {en?'DESIGNER PROFILE':'個人簡介'}</span></div></div>{profileSettings.experience.length>0&&<div className="experience-block"><span className="eyebrow">{en?'EXPERIENCE':'工作經歷'}</span><div className="experience-list">{profileSettings.experience.map((item,i)=><article className="experience-item" key={i}><span className="experience-period">{item.period}</span><div><h3>{en?(item.role_en||item.role):(item.role||item.role_en)}</h3><p className="experience-company">{en?(item.company_en||item.company):(item.company||item.company_en)}</p>{(en?(item.description_en||item.description):(item.description||item.description_en))&&<p className="experience-description">{en?(item.description_en||item.description):(item.description||item.description_en)}</p>}</div></article>)}</div></div>}<div className="about-note"><span>DESIGN APPROACH</span><span>SPACE / FORM / MATERIAL / LIGHT</span></div></div></section>
+      <section id="about" className="about section"><span className="eyebrow">02 / {labels.about}</span><div className="about-content"><h2>{en?'About the designer':'關於設計者'}</h2><div className="profile-layout">{profileSettings.profile_photo&&<img className="profile-photo" src={profileSettings.profile_photo} alt={en?'Portrait of the designer':'設計者個人照片'}/>}<div className="profile-copy"><p>{(en?profileSettings.bio_en:profileSettings.bio_zh)||labels.aboutText}</p><span className="profile-caption">XI DESIGN / {en?'DESIGNER PROFILE':'個人簡介'}</span></div></div>{(en?profileSettings.philosophy_en:profileSettings.philosophy_zh)&&<div className="philosophy-block"><span className="eyebrow">{en?'DESIGN PHILOSOPHY':'設計理念'}</span><p>{en?profileSettings.philosophy_en:profileSettings.philosophy_zh}</p></div>}{profileSettings.professional_skills.length>0&&<div className="skills-block"><span className="eyebrow">{en?'PROFESSIONAL SKILLS':'專業技能'}</span><div className="skills-list">{profileSettings.professional_skills.map((skill,i)=><div className="skill-item" key={i}><span>{en?(skill.name_en||skill.name_zh):(skill.name_zh||skill.name_en)}</span>{(en?(skill.category_en||skill.category_zh):(skill.category_zh||skill.category_en))&&<small>{en?(skill.category_en||skill.category_zh):(skill.category_zh||skill.category_en)}</small>}</div>)}</div></div>}{profileSettings.experience.length>0&&<div className="experience-block"><span className="eyebrow">{en?'EXPERIENCE':'工作經歷'}</span><div className="experience-list">{profileSettings.experience.map((item,i)=><article className="experience-item" key={i}><span className="experience-period">{item.period}</span><div><h3>{en?(item.role_en||item.role):(item.role||item.role_en)}</h3><p className="experience-company">{en?(item.company_en||item.company):(item.company||item.company_en)}</p>{(en?(item.description_en||item.description):(item.description||item.description_en))&&<p className="experience-description">{en?(item.description_en||item.description):(item.description||item.description_en)}</p>}</div></article>)}</div></div>}<div className="about-note"><span>DESIGN APPROACH</span><span>SPACE / FORM / MATERIAL / LIGHT</span></div></div></section>
       <section id="contact" className="contact section"><span className="eyebrow">03 / {labels.contact}</span><h2>{labels.contactTitle}</h2><p>{labels.contactText}</p><div className="contact-links">
         {contactSettings.email&&<a href={`mailto:${contactSettings.email}`} className="email">{contactSettings.email} ↗</a>}
         {contactSettings.instagram&&<a href={contactSettings.instagram.startsWith('http')?contactSettings.instagram:`https://www.instagram.com/${contactSettings.instagram.replace(/^@/,'')}/`} target="_blank" rel="noreferrer">Instagram ↗</a>}
@@ -117,7 +117,7 @@ function Admin() {
   const [isAdmin,setIsAdmin]=useState(false);
   const [items,setItems]=useState([]);
   const [contactForm,setContactForm]=useState({email:'',instagram:'',phone:''});
-  const [profileForm,setProfileForm]=useState({profile_photo:'',bio_zh:'',bio_en:'',experience:[]});
+  const [profileForm,setProfileForm]=useState({profile_photo:'',bio_zh:'',bio_en:'',experience:[],professional_skills:[],philosophy_zh:'',philosophy_en:''});
   const [profileSaving,setProfileSaving]=useState(false);
   const [heroForm,setHeroForm]=useState([]);
   const [heroSaving,setHeroSaving]=useState(false);
@@ -157,7 +157,7 @@ function Admin() {
   async function loadContactSettings(){
     const {data,error}=await supabase.from('site_settings').select('*').eq('id',1).maybeSingle();
     if(error){setMessage('載入聯絡資訊失敗：'+error.message);return;}
-    if(data){setContactForm({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setAppearanceForm({...defaultAppearance,...data});setProfileForm({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[]});setHeroForm(Array.isArray(data.hero_images)?data.hero_images:[]);}
+    if(data){setContactForm({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setAppearanceForm({...defaultAppearance,...data});setProfileForm({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[],professional_skills:Array.isArray(data.professional_skills)?data.professional_skills:[],philosophy_zh:data.philosophy_zh||'',philosophy_en:data.philosophy_en||''});setHeroForm(Array.isArray(data.hero_images)?data.hero_images:[]);}
   }
   async function saveContactSettings(e){
     e.preventDefault();setContactSaving(true);setMessage('');
@@ -190,7 +190,7 @@ function Admin() {
     const {error}=await supabase.from('site_settings').upsert({id:1,...contactForm,...profileForm,updated_at:new Date().toISOString()});
     setProfileSaving(false);
     if(error){setMessage('儲存個人介紹失敗：'+error.message);return;}
-    setMessage('個人照片與經歷已儲存。');
+    setMessage('個人介紹、專業技能、設計理念與工作經歷已儲存。');
   }
   async function uploadProfilePhoto(file){
     if(!file)return;
@@ -203,7 +203,7 @@ function Admin() {
     const {data}=supabase.storage.from('portfolio-images').getPublicUrl(path);
     setProfileForm(v=>({...v,profile_photo:data.publicUrl}));setBusy(false);setMessage('個人照片已上傳，請記得儲存個人介紹。');
   }
-  function addExperience(){setProfileForm(v=>({...v,experience:[...v.experience,{period:'',company:'',company_en:'',role:'',role_en:'',description:'',description_en:''}]}));}
+  function addExperience(){setProfileForm(v=>({...v,experience:[...v.experience,{period:'',company:'',company_en:'',role:'',role_en:'',description:'',description_en:''}]}));}\n  function addSkill(){setProfileForm(v=>({...v,professional_skills:[...v.professional_skills,{name_zh:'',name_en:'',category_zh:'',category_en:''}]}));}\n  function updateSkill(index,key,value){setProfileForm(v=>({...v,professional_skills:v.professional_skills.map((item,i)=>i===index?{...item,[key]:value}:item)}));}\n  function removeSkill(index){setProfileForm(v=>({...v,professional_skills:v.professional_skills.filter((_,i)=>i!==index)}));}
   function updateExperience(index,key,value){setProfileForm(v=>({...v,experience:v.experience.map((item,i)=>i===index?{...item,[key]:value}:item)}));}
   function removeExperience(index){setProfileForm(v=>({...v,experience:v.experience.filter((_,i)=>i!==index)}));}
   async function saveAppearance(e){
@@ -318,7 +318,7 @@ function Admin() {
         <div className="editor-title"><h2>個人介紹與工作經歷</h2><span className="settings-hint">顯示於首頁 About 區塊</span></div>
         <div className="upload-section"><h3>個人照片</h3><p>建議使用清晰、自然的個人形象照；照片會以原比例適度裁切顯示。</p><input type="file" accept="image/*" onChange={e=>uploadProfilePhoto(e.target.files?.[0])}/>{profileForm.profile_photo&&<div className="preview-wrap"><img className="profile-admin-preview" src={profileForm.profile_photo} alt="個人照片預覽"/><button type="button" className="text-button" onClick={()=>setProfileForm(v=>({...v,profile_photo:''}))}>移除照片</button></div>}</div>
         <div className="form-grid"><label className="wide">個人介紹（中文）<textarea rows="4" value={profileForm.bio_zh} onChange={e=>setProfileForm(v=>({...v,bio_zh:e.target.value}))} placeholder="介紹你的設計背景、理念與關注方向。"/></label><label className="wide">About (English)<textarea rows="4" value={profileForm.bio_en} onChange={e=>setProfileForm(v=>({...v,bio_en:e.target.value}))}/></label></div>
-        <div className="experience-admin-head"><div><h3>工作經歷</h3><p>可依時間順序新增任職經歷，年份可填「2023–2025」或「2025–至今」。</p></div><button type="button" className="secondary" onClick={addExperience}>＋ 新增經歷</button></div>
+        <div className="skills-admin-head"><div><h3>專業技能</h3><p>請填寫實際熟悉或具備經驗的技能；可依設計、視覺表現等領域分類。</p></div><button type="button" className="secondary" onClick={addSkill}>＋ 新增技能</button></div>{profileForm.professional_skills.map((skill,i)=><div className="skill-editor" key={i}><div className="experience-editor-head"><strong>技能 {i+1}</strong><button type="button" className="text-button danger" onClick={()=>removeSkill(i)}>刪除此技能</button></div><div className="form-grid"><label>技能名稱（中文）<input value={skill.name_zh||''} onChange={e=>updateSkill(i,'name_zh',e.target.value)} placeholder="例如：空間規劃"/></label><label>Skill (English)<input value={skill.name_en||''} onChange={e=>updateSkill(i,'name_en',e.target.value)} placeholder="e.g. Spatial Planning"/></label><label>領域分類（中文）<input value={skill.category_zh||''} onChange={e=>updateSkill(i,'category_zh',e.target.value)} placeholder="例如：設計與規劃"/></label><label>Category (English)<input value={skill.category_en||''} onChange={e=>updateSkill(i,'category_en',e.target.value)} placeholder="e.g. Design & Planning"/></label></div></div>)}<div className="skills-admin-head"><div><h3>設計理念</h3><p>說明你如何思考空間、材料、比例與光線。</p></div></div><div className="form-grid"><label className="wide">設計理念（中文）<textarea rows="4" value={profileForm.philosophy_zh} onChange={e=>setProfileForm(v=>({...v,philosophy_zh:e.target.value}))} placeholder="例如：從人的使用需求出發，透過材料、比例與光線的安排，建立具有層次且貼近日常的空間。"/></label><label className="wide">Design Philosophy (English)<textarea rows="4" value={profileForm.philosophy_en} onChange={e=>setProfileForm(v=>({...v,philosophy_en:e.target.value}))} placeholder="Describe your approach to space, material, proportion and light."/></label></div><div className="experience-admin-head"><div><h3>工作經歷</h3><p>可依時間順序新增任職經歷，年份可填「2023–2025」或「2025–至今」。</p></div><button type="button" className="secondary" onClick={addExperience}>＋ 新增經歷</button></div>
         {profileForm.experience.map((item,i)=><div className="experience-editor" key={i}><div className="experience-editor-head"><strong>經歷 {i+1}</strong><button type="button" className="text-button danger" onClick={()=>removeExperience(i)}>刪除此筆</button></div><div className="form-grid"><label>任職期間<input value={item.period||''} onChange={e=>updateExperience(i,'period',e.target.value)} placeholder="2024–至今"/></label><label>公司／事務所名稱<input value={item.company||''} onChange={e=>updateExperience(i,'company',e.target.value)}/></label><label>職稱／職務<input value={item.role||''} onChange={e=>updateExperience(i,'role',e.target.value)}/></label><label>Company (English)<input value={item.company_en||''} onChange={e=>updateExperience(i,'company_en',e.target.value)}/></label><label>Role (English)<input value={item.role_en||''} onChange={e=>updateExperience(i,'role_en',e.target.value)}/></label><label className="wide">工作內容簡述<textarea rows="3" value={item.description||''} onChange={e=>updateExperience(i,'description',e.target.value)}/></label><label className="wide">Description (English)<textarea rows="3" value={item.description_en||''} onChange={e=>updateExperience(i,'description_en',e.target.value)}/></label></div></div>)}
         <div className="editor-actions"><button className="primary" disabled={profileSaving||busy}>{profileSaving?'儲存中…':'儲存個人介紹與經歷'}</button></div>
       </form>
