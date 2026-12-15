@@ -183,3 +183,21 @@
  .experience-item{grid-template-columns:1fr;gap:9px;padding:20px 0}
  .experience-admin-head{align-items:flex-start;flex-direction:column}
 }
+
+/* Homepage hero slideshow */
+.hero-image img{position:absolute;inset:0;opacity:0;transition:opacity 1s ease-in-out;object-fit:cover}
+.hero-image img.is-active{opacity:1}
+.hero-image>span{z-index:2}
+.hero-slide-count{position:absolute;right:22px;bottom:20px;z-index:3;color:#fff;font-size:10px;letter-spacing:.16em;text-shadow:0 1px 5px #222}
+.hero-slide-dots{position:absolute;right:22px;top:20px;z-index:3;display:flex;gap:8px}
+.hero-slide-dots button{width:6px;height:6px;padding:0;border:1px solid #fff;border-radius:50%;background:transparent;cursor:pointer;opacity:.75}
+.hero-slide-dots button.active{background:#fff;opacity:1}
+.hero-admin-list{display:grid;gap:10px;margin:4px 0 24px}
+.hero-admin-item{display:flex;align-items:center;gap:14px;padding:10px;border:1px solid #e5e5df;background:#fff}
+.hero-admin-item img{width:112px;height:70px;object-fit:cover;background:#eee}
+.hero-admin-item>div{display:flex;flex-direction:column;gap:5px;flex:1;font-size:12px}
+.hero-admin-item>div span,.hero-empty{font-size:11px;color:#888}
+.hero-admin-item button:disabled{opacity:.25;cursor:default}
+.hero-empty{padding:18px 0}
+@media(prefers-reduced-motion:reduce){.hero-image img{transition:none}}
+@media(max-width:700px){.hero-admin-item{gap:8px}.hero-admin-item img{width:76px;height:58px}.hero-admin-item .text-button{padding:4px;font-size:10px}}
