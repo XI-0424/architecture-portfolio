@@ -156,3 +156,30 @@
   .photography-grid{columns:1}
   .photography-grid .project{margin-bottom:30px}
 }
+
+/* Designer profile and experience — extension to the existing portfolio */
+.profile-layout{display:grid;grid-template-columns:minmax(180px, .72fr) 1.28fr;gap:34px;align-items:start;margin-top:38px}
+.profile-photo{display:block;width:100%;max-height:430px;aspect-ratio:4/5;object-fit:cover;background:#deded8}
+.profile-copy p{margin:0;font-size:14px;line-height:2.1;color:#62625d;max-width:620px;white-space:pre-line}
+.profile-caption{display:block;margin-top:24px;font-size:9px;letter-spacing:.14em;color:#888}
+.experience-block{margin-top:76px}
+.experience-block>.eyebrow{display:block;padding-bottom:18px;border-bottom:1px solid #c9c9c2}
+.experience-list{max-width:900px}
+.experience-item{display:grid;grid-template-columns:180px 1fr;gap:24px;padding:25px 0;border-bottom:1px solid #c9c9c2}
+.experience-period{font-size:11px;letter-spacing:.08em;color:#85857e;padding-top:4px}
+.experience-item h3{font-size:19px;font-weight:400;margin:0 0 7px}
+.experience-company{font-size:12px;color:#777;margin:0 0 9px}
+.experience-description{font-size:12px;line-height:1.9;color:#777;margin:0;white-space:pre-line}
+.profile-admin-preview{width:180px;height:220px;object-fit:cover;background:#ddd}
+.experience-admin-head{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0 10px;border-top:1px solid #e5e5df}
+.experience-admin-head h3{font-size:15px;font-weight:500;margin:0 0 6px}
+.experience-admin-head p{font-size:11px;color:#888;margin:0}
+.experience-editor{border:1px solid #e5e5df;padding:18px;margin:14px 0}
+.experience-editor-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:12px}
+@media(max-width:700px){
+ .profile-layout{grid-template-columns:1fr;gap:22px}
+ .profile-photo{width:min(100%,320px);max-height:380px}
+ .experience-block{margin-top:48px}
+ .experience-item{grid-template-columns:1fr;gap:9px;padding:20px 0}
+ .experience-admin-head{align-items:flex-start;flex-direction:column}
+}
