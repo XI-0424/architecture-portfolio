@@ -44,6 +44,8 @@ function Portfolio() {
   const [notice,setNotice]=useState('');
   const [contactSettings,setContactSettings]=useState({email:'',instagram:'',phone:''});
   const [profileSettings,setProfileSettings]=useState({profile_photo:'',bio_zh:'',bio_en:'',experience:[]});
+  const [heroImages,setHeroImages]=useState([]);
+  const [heroIndex,setHeroIndex]=useState(0);
   const en=lang==='en';
 
   useEffect(()=>{
@@ -58,11 +60,14 @@ function Portfolio() {
         setLoading(false);
       });
     supabase.from('site_settings').select('*').eq('id',1).maybeSingle()
-      .then(({data})=>{if(alive&&data){setContactSettings({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setProfileSettings({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[]});applyAppearance(data);}});
+      .then(({data})=>{if(alive&&data){setContactSettings({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setProfileSettings({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[]});setHeroImages(Array.isArray(data.hero_images)?data.hero_images:[]);applyAppearance(data);}});
     return ()=>{alive=false;};
   },[]);
 
   const visible=useMemo(()=>projects.filter(p=>filter==='all'||p.category===filter),[projects,filter]);
+  const slides=heroImages.length?heroImages:(projects[0]?.cover_image?[projects[0].cover_image]:[sampleProjects[0].cover_image]);
+  useEffect(()=>{setHeroIndex(0);},[slides.length]);
+  useEffect(()=>{if(slides.length<2)return;const timer=window.setInterval(()=>setHeroIndex(i=>(i+1)%slides.length),3000);return()=>window.clearInterval(timer);},[slides.length]);
   const labels=en
     ? {work:'WORK',about:'ABOUT',contact:'CONTACT',eyebrow:'SELECTED WORKS',intro:'An independent portfolio exploring architecture, interior spaces and visual storytelling.',all:'All projects',aboutTitle:'A study of space.',aboutText:'Interested in the relationship between architecture, material, light and everyday life. This portfolio is a growing collection of design explorations and visual studies.',contactTitle:'Have a project in mind?',contactText:'For collaborations, inquiries and conversations.',rights:'ALL RIGHTS RESERVED.',empty:'Projects will be added soon.'}
     : {work:'作品',about:'關於',contact:'聯絡',eyebrow:'精選作品',intro:'專注於建築、室內空間與視覺敘事的個人作品集。',all:'全部作品',aboutTitle:'關於空間的探索。',aboutText:'關注建築、材質、光線與日常生活之間的關係。這裡持續收錄設計探索、空間規劃與視覺研究作品。',contactTitle:'有合作想法嗎？',contactText:'歡迎交流設計合作與專案洽詢。',rights:'保留所有權利。',empty:'作品即將陸續上架。'};
@@ -77,7 +82,7 @@ function Portfolio() {
         <div className="hero-meta"><span>INDEPENDENT DESIGN PORTFOLIO</span><span>TAIWAN · 2026</span></div>
         <h1>{(en?'Spaces shaped by light,\nmaterial and time.':'以光線、材質與時間，\n描繪空間的樣貌。').split('\n').map((line,i)=><React.Fragment key={i}>{line}{i===0&&<br/>}</React.Fragment>)}</h1>
         <div className="hero-bottom"><p>{labels.intro}</p><a href="#work" className="scroll">SCROLL TO EXPLORE <span>↓</span></a></div>
-        <div className="hero-image"><img src={projects[0]?.cover_image || sampleProjects[0].cover_image} alt="Architecture portfolio cover"/><span>01 — SPATIAL STUDY</span></div>
+        <div className="hero-image" aria-label="首頁主視覺輪播">{slides.map((url,i)=><img key={url+i} className={i===heroIndex?'is-active':''} src={url} alt={`Architecture portfolio slide ${i+1}`} loading={i===0?'eager':'lazy'}/>)}{slides.length>1&&<><div className="hero-slide-count">{String(heroIndex+1).padStart(2,'0')} / {String(slides.length).padStart(2,'0')}</div><div className="hero-slide-dots">{slides.map((_,i)=><button key={i} type="button" className={i===heroIndex?'active':''} aria-label={`切換至第 ${i+1} 張`} onClick={()=>setHeroIndex(i)}/>)}</div></>}<span>01 — SPATIAL STUDY</span></div>
       </section>
       <section id="work" className="work section">
         <div className="section-head"><div><span className="eyebrow">01 / {labels.eyebrow}</span><h2>{en?'Selected projects':'精選專案'}</h2></div><span className="count">({String(visible.length).padStart(2,'0')})</span></div>
@@ -113,6 +118,8 @@ function Admin() {
   const [contactForm,setContactForm]=useState({email:'',instagram:'',phone:''});
   const [profileForm,setProfileForm]=useState({profile_photo:'',bio_zh:'',bio_en:'',experience:[]});
   const [profileSaving,setProfileSaving]=useState(false);
+  const [heroForm,setHeroForm]=useState([]);
+  const [heroSaving,setHeroSaving]=useState(false);
   const [contactSaving,setContactSaving]=useState(false);
   const [appearanceForm,setAppearanceForm]=useState(defaultAppearance);
   const [appearanceSaving,setAppearanceSaving]=useState(false);
@@ -149,7 +156,7 @@ function Admin() {
   async function loadContactSettings(){
     const {data,error}=await supabase.from('site_settings').select('*').eq('id',1).maybeSingle();
     if(error){setMessage('載入聯絡資訊失敗：'+error.message);return;}
-    if(data){setContactForm({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setAppearanceForm({...defaultAppearance,...data});setProfileForm({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[]});}
+    if(data){setContactForm({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setAppearanceForm({...defaultAppearance,...data});setProfileForm({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[]});setHeroForm(Array.isArray(data.hero_images)?data.hero_images:[]);}
   }
   async function saveContactSettings(e){
     e.preventDefault();setContactSaving(true);setMessage('');
@@ -157,6 +164,25 @@ function Admin() {
     setContactSaving(false);
     if(error){setMessage('儲存聯絡資訊失敗：'+error.message);return;}
     setMessage('聯絡資訊已儲存。');
+  }
+  async function uploadHeroImages(fileList){
+    const files=Array.from(fileList||[]);if(!files.length)return;
+    setBusy(true);setMessage('首頁照片上傳中…');const urls=[];
+    for(const file of files){
+      if(!file.type.startsWith('image/')){setMessage('請只選擇圖片檔案。');setBusy(false);return;}
+      const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,'-');
+      const path=session.user.id+'/'+Date.now()+'-hero-'+Math.random().toString(36).slice(2,7)+'-'+safeName;
+      const {error}=await supabase.storage.from('portfolio-images').upload(path,file,{cacheControl:'31536000',upsert:false});
+      if(error){setMessage('首頁照片上傳失敗：'+error.message);setBusy(false);return;}
+      urls.push(supabase.storage.from('portfolio-images').getPublicUrl(path).data.publicUrl);
+    }
+    setHeroForm(v=>[...v,...urls]);setBusy(false);setMessage('已新增 '+urls.length+' 張首頁照片，請儲存設定。');
+  }
+  function moveHeroImage(index,direction){setHeroForm(v=>{const next=[...v];const target=index+direction;if(target<0||target>=next.length)return v;[next[index],next[target]]=[next[target],next[index]];return next;});}
+  async function saveHeroImages(e){
+    e.preventDefault();setHeroSaving(true);setMessage('');
+    const {error}=await supabase.from('site_settings').upsert({id:1,...contactForm,hero_images:heroForm,updated_at:new Date().toISOString()});
+    setHeroSaving(false);if(error){setMessage('儲存首頁輪播失敗：'+error.message);return;}setMessage('首頁輪播照片已儲存。');
   }
   async function saveProfile(e){
     e.preventDefault();setProfileSaving(true);setMessage('');
@@ -280,6 +306,12 @@ function Admin() {
           <p style={{fontSize:Number(appearanceForm.body_size)}}>Architecture · Interior Design · Visualization</p>
         </div>
         <div className="editor-actions"><button className="primary" disabled={appearanceSaving}>{appearanceSaving?'儲存中…':'儲存外觀設定'}</button></div>
+      </form>
+      <form className="editor hero-editor" onSubmit={saveHeroImages}>
+        <div className="editor-title"><h2>首頁主視覺輪播</h2><span className="settings-hint">每張照片自動切換間隔 3 秒</span></div>
+        <div className="upload-section"><h3>新增首頁照片</h3><p>可一次選取多張圖片。建議使用橫式高解析度建築、室內或攝影作品，照片會依序輪播。</p><input type="file" accept="image/*" multiple onChange={e=>uploadHeroImages(e.target.files)}/></div>
+        <div className="hero-admin-list">{heroForm.length===0?<p className="hero-empty">尚未設定首頁輪播照片；目前首頁會暫時使用第一件已公開作品的封面。</p>:heroForm.map((url,i)=><div className="hero-admin-item" key={url+i}><img src={url} alt={`首頁照片 ${i+1}`}/><div><strong>照片 {String(i+1).padStart(2,'0')}</strong><span>{i===0?'首頁第一張':''}</span></div><button type="button" className="text-button" disabled={i===0} onClick={()=>moveHeroImage(i,-1)}>↑</button><button type="button" className="text-button" disabled={i===heroForm.length-1} onClick={()=>moveHeroImage(i,1)}>↓</button><button type="button" className="text-button danger" onClick={()=>setHeroForm(v=>v.filter((_,n)=>n!==i))}>移除</button></div>)}</div>
+        <div className="editor-actions"><button className="primary" disabled={heroSaving||busy}>{heroSaving?'儲存中…':'儲存首頁輪播'}</button></div>
       </form>
       <form className="editor profile-editor" onSubmit={saveProfile}>
         <div className="editor-title"><h2>個人介紹與工作經歷</h2><span className="settings-hint">顯示於首頁 About 區塊</span></div>
