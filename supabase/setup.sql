@@ -143,3 +143,8 @@ alter table public.site_settings
   add column if not exists bio_zh text not null default '',
   add column if not exists bio_en text not null default '',
   add column if not exists experience jsonb not null default '[]'::jsonb;
+
+ 
+-- Editable homepage hero slideshow images.
+alter table public.site_settings
+  add column if not exists hero_images jsonb not null default '[]'::jsonb;
