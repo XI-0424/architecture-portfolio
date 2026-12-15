@@ -135,3 +135,11 @@ alter table public.projects drop constraint if exists projects_category_check;
 alter table public.projects
   add constraint projects_category_check
   check (category in ('architecture','interior','visualization','photography'));
+
+ 
+-- Editable designer profile and work experience for the homepage About section.
+alter table public.site_settings
+  add column if not exists profile_photo text not null default '',
+  add column if not exists bio_zh text not null default '',
+  add column if not exists bio_en text not null default '',
+  add column if not exists experience jsonb not null default '[]'::jsonb;
