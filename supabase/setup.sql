@@ -148,3 +148,10 @@ alter table public.site_settings
 -- Editable homepage hero slideshow images.
 alter table public.site_settings
   add column if not exists hero_images jsonb not null default '[]'::jsonb;
+
+
+-- Designer profile: professional skills and design philosophy
+ALTER TABLE public.site_settings
+ADD COLUMN IF NOT EXISTS professional_skills jsonb NOT NULL DEFAULT '[]'::jsonb,
+ADD COLUMN IF NOT EXISTS philosophy_zh text NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS philosophy_en text NOT NULL DEFAULT '';
