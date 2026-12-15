@@ -11,7 +11,8 @@ const sampleProjects = [
 const categoryNames = {
   architecture:{zh:'建築設計',en:'Architecture'},
   interior:{zh:'室內設計',en:'Interior Design'},
-  visualization:{zh:'3D 渲染',en:'3D Visualization'}
+  visualization:{zh:'3D 渲染',en:'3D Visualization'},
+  photography:{zh:'攝影作品',en:'Photography'}
 };
 
 const defaultAppearance = {background_color:'#f7f7f5',text_color:'#20201e',accent_color:'#8c8174',surface_color:'#eaeae6',font_family:'DM Sans',heading_font_family:'DM Sans',heading_size:1,body_size:13};
@@ -83,7 +84,7 @@ function Portfolio() {
           <button className={filter==='all'?'selected':''} onClick={()=>setFilter('all')}>{labels.all}</button>
           {Object.entries(categoryNames).map(([id,name])=><button key={id} className={filter===id?'selected':''} onClick={()=>setFilter(id)}>{name[lang]}</button>)}
         </div>
-        {loading ? <p className="empty">Loading projects…</p> : visible.length ? <div className="project-grid">{visible.map((p,i)=><button className="project" key={p.id} onClick={()=>setActive(p)}>
+        {loading ? <p className="empty">Loading projects…</p> : visible.length ? <div className={`project-grid ${filter==='photography'?'photography-grid':''}`}>{visible.map((p,i)=><button className="project" key={p.id} onClick={()=>setActive(p)}>
           <div className="project-image"><img src={p.cover_image} alt={en?(p.title_en||p.title_zh):(p.title_zh||p.title_en)}/><span>↗</span></div>
           <div className="project-info"><div><span className="project-no">{String(i+1).padStart(2,'0')} / {(categoryNames[p.category]?.en||p.category).toUpperCase()}</span><h3>{en?(p.title_en||p.title_zh):(p.title_zh||p.title_en)}</h3><p>{en?(p.subtitle_en||p.subtitle_zh):(p.subtitle_zh||p.subtitle_en)}</p></div><span className="year">{p.year}</span></div>
         </button>)}</div> : <p className="empty">{labels.empty}</p>}
@@ -235,7 +236,7 @@ function Admin() {
   return <div className="admin-page">
     <header className="admin-top"><a className="brand" href="/">XI<span> / ADMIN</span></a><div><span>{session.user.email}</span><button onClick={signOut}>登出</button><a href="/">查看網站 ↗</a></div></header>
     <main className="admin-main">
-      <div className="admin-heading"><div><span className="eyebrow">CONTENT MANAGEMENT</span><h1>作品管理</h1><p>管理建築設計、室內設計與 3D 渲染作品。</p></div><button className="primary" onClick={newProject}>＋ 新增作品</button></div>
+      <div className="admin-heading"><div><span className="eyebrow">CONTENT MANAGEMENT</span><h1>作品管理</h1><p>管理建築設計、室內設計、3D 渲染與攝影作品。</p></div><button className="primary" onClick={newProject}>＋ 新增作品</button></div>
       {message&&<p className="admin-message">{message}</p>}
       <form className="editor appearance-editor" onSubmit={saveAppearance}>
         <div className="editor-title"><h2>網站外觀管理</h2><span>色彩與字體設定</span></div>
@@ -270,7 +271,7 @@ function Admin() {
         <div className="form-grid">
           <label>作品中文名稱<input value={form.title_zh} onChange={e=>change('title_zh',e.target.value)} placeholder="例如：混凝土住宅"/></label>
           <label>Project title (English)<input value={form.title_en} onChange={e=>change('title_en',e.target.value)} placeholder="e.g. Concrete Residence"/></label>
-          <label>作品分類<select value={form.category} onChange={e=>change('category',e.target.value)}><option value="architecture">建築設計 Architecture</option><option value="interior">室內設計 Interior Design</option><option value="visualization">3D 渲染 3D Visualization</option></select></label>
+          <label>作品分類<select value={form.category} onChange={e=>change('category',e.target.value)}><option value="architecture">建築設計 Architecture</option><option value="interior">室內設計 Interior Design</option><option value="visualization">3D 渲染 3D Visualization</option><option value="photography">攝影作品 Photography</option></select></label>
           <label>年份<input value={form.year} onChange={e=>change('year',e.target.value)} placeholder="2026"/></label>
           <label>中文副標題<input value={form.subtitle_zh} onChange={e=>change('subtitle_zh',e.target.value)}/></label>
           <label>English subtitle<input value={form.subtitle_en} onChange={e=>change('subtitle_en',e.target.value)}/></label>
