@@ -12,7 +12,7 @@ create table if not exists public.projects (
   id uuid primary key default gen_random_uuid(),
   title_zh text not null default '',
   title_en text not null default '',
-  category text not null check (category in ('architecture','interior','visualization')),
+  category text not null check (category in ('architecture','interior','visualization','photography')),
   subtitle_zh text not null default '',
   subtitle_en text not null default '',
   year text not null default '',
@@ -128,3 +128,10 @@ create policy "Admins can insert site contact settings" on public.site_settings
 drop policy if exists "Admins can update site contact settings" on public.site_settings;
 create policy "Admins can update site contact settings" on public.site_settings
   for update to authenticated using (public.is_portfolio_admin()) with check (public.is_portfolio_admin());
+
+
+-- Add Photography as a supported project category for existing installations.
+alter table public.projects drop constraint if exists projects_category_check;
+alter table public.projects
+  add constraint projects_category_check
+  check (category in ('architecture','interior','visualization','photography'));
