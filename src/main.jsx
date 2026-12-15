@@ -43,6 +43,7 @@ function Portfolio() {
   const [loading,setLoading]=useState(isSupabaseConfigured);
   const [notice,setNotice]=useState('');
   const [contactSettings,setContactSettings]=useState({email:'',instagram:'',phone:''});
+  const [profileSettings,setProfileSettings]=useState({profile_photo:'',bio_zh:'',bio_en:'',experience:[]});
   const en=lang==='en';
 
   useEffect(()=>{
@@ -57,7 +58,7 @@ function Portfolio() {
         setLoading(false);
       });
     supabase.from('site_settings').select('*').eq('id',1).maybeSingle()
-      .then(({data})=>{if(alive&&data){setContactSettings({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});applyAppearance(data);}});
+      .then(({data})=>{if(alive&&data){setContactSettings({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setProfileSettings({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[]});applyAppearance(data);}});
     return ()=>{alive=false;};
   },[]);
 
@@ -90,7 +91,7 @@ function Portfolio() {
         </button>)}</div> : <p className="empty">{labels.empty}</p>}
         {notice && <p className="notice">{notice}</p>}
       </section>
-      <section id="about" className="about section"><span className="eyebrow">02 / {labels.about}</span><div className="about-content"><h2>{labels.aboutTitle}</h2><p>{labels.aboutText}</p></div><div className="about-note"><span>DESIGN APPROACH</span><span>SPACE / FORM / MATERIAL / LIGHT</span></div></section>
+      <section id="about" className="about section"><span className="eyebrow">02 / {labels.about}</span><div className="about-content"><h2>{en?'About the designer':'關於設計者'}</h2><div className="profile-layout">{profileSettings.profile_photo&&<img className="profile-photo" src={profileSettings.profile_photo} alt={en?'Portrait of the designer':'設計者個人照片'}/>}<div className="profile-copy"><p>{(en?profileSettings.bio_en:profileSettings.bio_zh)||labels.aboutText}</p><span className="profile-caption">XI DESIGN / {en?'DESIGNER PROFILE':'個人簡介'}</span></div></div>{profileSettings.experience.length>0&&<div className="experience-block"><span className="eyebrow">{en?'EXPERIENCE':'工作經歷'}</span><div className="experience-list">{profileSettings.experience.map((item,i)=><article className="experience-item" key={i}><span className="experience-period">{item.period}</span><div><h3>{en?(item.role_en||item.role):(item.role||item.role_en)}</h3><p className="experience-company">{en?(item.company_en||item.company):(item.company||item.company_en)}</p>{(en?(item.description_en||item.description):(item.description||item.description_en))&&<p className="experience-description">{en?(item.description_en||item.description):(item.description||item.description_en)}</p>}</div></article>)}</div></div>}<div className="about-note"><span>DESIGN APPROACH</span><span>SPACE / FORM / MATERIAL / LIGHT</span></div></div></section>
       <section id="contact" className="contact section"><span className="eyebrow">03 / {labels.contact}</span><h2>{labels.contactTitle}</h2><p>{labels.contactText}</p><div className="contact-links">
         {contactSettings.email&&<a href={`mailto:${contactSettings.email}`} className="email">{contactSettings.email} ↗</a>}
         {contactSettings.instagram&&<a href={contactSettings.instagram.startsWith('http')?contactSettings.instagram:`https://www.instagram.com/${contactSettings.instagram.replace(/^@/,'')}/`} target="_blank" rel="noreferrer">Instagram ↗</a>}
@@ -110,6 +111,8 @@ function Admin() {
   const [isAdmin,setIsAdmin]=useState(false);
   const [items,setItems]=useState([]);
   const [contactForm,setContactForm]=useState({email:'',instagram:'',phone:''});
+  const [profileForm,setProfileForm]=useState({profile_photo:'',bio_zh:'',bio_en:'',experience:[]});
+  const [profileSaving,setProfileSaving]=useState(false);
   const [contactSaving,setContactSaving]=useState(false);
   const [appearanceForm,setAppearanceForm]=useState(defaultAppearance);
   const [appearanceSaving,setAppearanceSaving]=useState(false);
@@ -146,7 +149,7 @@ function Admin() {
   async function loadContactSettings(){
     const {data,error}=await supabase.from('site_settings').select('*').eq('id',1).maybeSingle();
     if(error){setMessage('載入聯絡資訊失敗：'+error.message);return;}
-    if(data){setContactForm({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setAppearanceForm({...defaultAppearance,...data});}
+    if(data){setContactForm({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setAppearanceForm({...defaultAppearance,...data});setProfileForm({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[]});}
   }
   async function saveContactSettings(e){
     e.preventDefault();setContactSaving(true);setMessage('');
@@ -155,6 +158,27 @@ function Admin() {
     if(error){setMessage('儲存聯絡資訊失敗：'+error.message);return;}
     setMessage('聯絡資訊已儲存。');
   }
+  async function saveProfile(e){
+    e.preventDefault();setProfileSaving(true);setMessage('');
+    const {error}=await supabase.from('site_settings').upsert({id:1,...contactForm,...profileForm,updated_at:new Date().toISOString()});
+    setProfileSaving(false);
+    if(error){setMessage('儲存個人介紹失敗：'+error.message);return;}
+    setMessage('個人照片與經歷已儲存。');
+  }
+  async function uploadProfilePhoto(file){
+    if(!file)return;
+    if(!file.type.startsWith('image/')){setMessage('請選擇圖片檔案。');return;}
+    setBusy(true);setMessage('個人照片上傳中…');
+    const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,'-');
+    const path=session.user.id+'/'+Date.now()+'-profile-'+safeName;
+    const {error}=await supabase.storage.from('portfolio-images').upload(path,file,{cacheControl:'31536000',upsert:false});
+    if(error){setMessage('照片上傳失敗：'+error.message);setBusy(false);return;}
+    const {data}=supabase.storage.from('portfolio-images').getPublicUrl(path);
+    setProfileForm(v=>({...v,profile_photo:data.publicUrl}));setBusy(false);setMessage('個人照片已上傳，請記得儲存個人介紹。');
+  }
+  function addExperience(){setProfileForm(v=>({...v,experience:[...v.experience,{period:'',company:'',company_en:'',role:'',role_en:'',description:'',description_en:''}]}));}
+  function updateExperience(index,key,value){setProfileForm(v=>({...v,experience:v.experience.map((item,i)=>i===index?{...item,[key]:value}:item)}));}
+  function removeExperience(index){setProfileForm(v=>({...v,experience:v.experience.filter((_,i)=>i!==index)}));}
   async function saveAppearance(e){
     e.preventDefault();setAppearanceSaving(true);setMessage('');
     const payload={id:1,...contactForm,...appearanceForm,heading_size:Number(appearanceForm.heading_size)||1,body_size:Number(appearanceForm.body_size)||13,updated_at:new Date().toISOString()};
@@ -256,6 +280,14 @@ function Admin() {
           <p style={{fontSize:Number(appearanceForm.body_size)}}>Architecture · Interior Design · Visualization</p>
         </div>
         <div className="editor-actions"><button className="primary" disabled={appearanceSaving}>{appearanceSaving?'儲存中…':'儲存外觀設定'}</button></div>
+      </form>
+      <form className="editor profile-editor" onSubmit={saveProfile}>
+        <div className="editor-title"><h2>個人介紹與工作經歷</h2><span className="settings-hint">顯示於首頁 About 區塊</span></div>
+        <div className="upload-section"><h3>個人照片</h3><p>建議使用清晰、自然的個人形象照；照片會以原比例適度裁切顯示。</p><input type="file" accept="image/*" onChange={e=>uploadProfilePhoto(e.target.files?.[0])}/>{profileForm.profile_photo&&<div className="preview-wrap"><img className="profile-admin-preview" src={profileForm.profile_photo} alt="個人照片預覽"/><button type="button" className="text-button" onClick={()=>setProfileForm(v=>({...v,profile_photo:''}))}>移除照片</button></div>}</div>
+        <div className="form-grid"><label className="wide">個人介紹（中文）<textarea rows="4" value={profileForm.bio_zh} onChange={e=>setProfileForm(v=>({...v,bio_zh:e.target.value}))} placeholder="介紹你的設計背景、理念與關注方向。"/></label><label className="wide">About (English)<textarea rows="4" value={profileForm.bio_en} onChange={e=>setProfileForm(v=>({...v,bio_en:e.target.value}))}/></label></div>
+        <div className="experience-admin-head"><div><h3>工作經歷</h3><p>可依時間順序新增任職經歷，年份可填「2023–2025」或「2025–至今」。</p></div><button type="button" className="secondary" onClick={addExperience}>＋ 新增經歷</button></div>
+        {profileForm.experience.map((item,i)=><div className="experience-editor" key={i}><div className="experience-editor-head"><strong>經歷 {i+1}</strong><button type="button" className="text-button danger" onClick={()=>removeExperience(i)}>刪除此筆</button></div><div className="form-grid"><label>任職期間<input value={item.period||''} onChange={e=>updateExperience(i,'period',e.target.value)} placeholder="2024–至今"/></label><label>公司／事務所名稱<input value={item.company||''} onChange={e=>updateExperience(i,'company',e.target.value)}/></label><label>職稱／職務<input value={item.role||''} onChange={e=>updateExperience(i,'role',e.target.value)}/></label><label>Company (English)<input value={item.company_en||''} onChange={e=>updateExperience(i,'company_en',e.target.value)}/></label><label>Role (English)<input value={item.role_en||''} onChange={e=>updateExperience(i,'role_en',e.target.value)}/></label><label className="wide">工作內容簡述<textarea rows="3" value={item.description||''} onChange={e=>updateExperience(i,'description',e.target.value)}/></label><label className="wide">Description (English)<textarea rows="3" value={item.description_en||''} onChange={e=>updateExperience(i,'description_en',e.target.value)}/></label></div></div>)}
+        <div className="editor-actions"><button className="primary" disabled={profileSaving||busy}>{profileSaving?'儲存中…':'儲存個人介紹與經歷'}</button></div>
       </form>
       <form className="contact-settings editor" onSubmit={saveContactSettings}>
         <div className="editor-title"><h2>聯絡資訊管理</h2><span className="settings-hint">會同步顯示於網站首頁</span></div>
