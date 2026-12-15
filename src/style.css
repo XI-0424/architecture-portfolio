@@ -221,3 +221,14 @@
  .skills-admin-head{align-items:flex-start;flex-direction:column}
  .skill-editor{padding:14px}
 }
+
+
+/* Bilingual project titles and descriptions */
+.project-title-bilingual{display:flex;flex-direction:column;gap:3px}
+.project-title-bilingual .project-title-en{font-size:.68em;letter-spacing:-.015em;color:#777;font-weight:400}
+.project-subtitle-bilingual{display:flex;flex-direction:column;gap:3px;line-height:1.65}
+.project-subtitle-bilingual span{color:#999;font-size:.92em}
+.modal-title-bilingual{display:flex;flex-direction:column;gap:5px}
+.modal-title-bilingual .modal-title-en{font-size:.62em;letter-spacing:-.015em;color:#777;font-weight:400}
+.modal-description-bilingual{max-width:700px}
+.modal-description-bilingual p{margin:0 0 12px;line-height:1.9;color:#666;white-space:pre-line}
