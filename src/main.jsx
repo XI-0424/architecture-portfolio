@@ -46,6 +46,7 @@ function Portfolio() {
   const [profileSettings,setProfileSettings]=useState({profile_photo:'',bio_zh:'',bio_en:'',experience:[]});
   const [heroImages,setHeroImages]=useState([]);
   const [heroIndex,setHeroIndex]=useState(0);
+  const [heroSettingsReady,setHeroSettingsReady]=useState(!isSupabaseConfigured);
   const en=lang==='en';
 
   useEffect(()=>{
@@ -60,7 +61,7 @@ function Portfolio() {
         setLoading(false);
       });
     supabase.from('site_settings').select('*').eq('id',1).maybeSingle()
-      .then(({data})=>{if(alive&&data){setContactSettings({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setProfileSettings({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[]});setHeroImages(Array.isArray(data.hero_images)?data.hero_images:[]);applyAppearance(data);}});
+      .then(({data})=>{if(alive){if(data){setContactSettings({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setProfileSettings({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[]});setHeroImages(Array.isArray(data.hero_images)?data.hero_images:[]);applyAppearance(data);}setHeroSettingsReady(true);}});
     return ()=>{alive=false;};
   },[]);
 
@@ -82,7 +83,7 @@ function Portfolio() {
         <div className="hero-meta"><span>INDEPENDENT DESIGN PORTFOLIO</span><span>TAIWAN · 2026</span></div>
         <h1>{(en?'Spaces shaped by light,\nmaterial and time.':'以光線、材質與時間，\n描繪空間的樣貌。').split('\n').map((line,i)=><React.Fragment key={i}>{line}{i===0&&<br/>}</React.Fragment>)}</h1>
         <div className="hero-bottom"><p>{labels.intro}</p><a href="#work" className="scroll">SCROLL TO EXPLORE <span>↓</span></a></div>
-        <div className="hero-image" aria-label="首頁主視覺輪播">{slides.map((url,i)=><img key={url+i} className={i===heroIndex?'is-active':''} src={url} alt={`Architecture portfolio slide ${i+1}`} loading={i===0?'eager':'lazy'}/>)}{slides.length>1&&<><div className="hero-slide-count">{String(heroIndex+1).padStart(2,'0')} / {String(slides.length).padStart(2,'0')}</div><div className="hero-slide-dots">{slides.map((_,i)=><button key={i} type="button" className={i===heroIndex?'active':''} aria-label={`切換至第 ${i+1} 張`} onClick={()=>setHeroIndex(i)}/>)}</div></>}<span>01 — SPATIAL STUDY</span></div>
+        <div className="hero-image" aria-label="首頁主視覺輪播">{heroSettingsReady&&!loading&&slides.map((url,i)=><img key={url+i} className={i===heroIndex?'is-active':''} src={url} alt={`Architecture portfolio slide ${i+1}`} loading={i===0?'eager':'lazy'}/>)}{heroSettingsReady&&!loading&&slides.length>1&&<><div className="hero-slide-count">{String(heroIndex+1).padStart(2,'0')} / {String(slides.length).padStart(2,'0')}</div><div className="hero-slide-dots">{slides.map((_,i)=><button key={i} type="button" className={i===heroIndex?'active':''} aria-label={`切換至第 ${i+1} 張`} onClick={()=>setHeroIndex(i)}/>)}</div></>}<span>01 — SPATIAL STUDY</span></div>
       </section>
       <section id="work" className="work section">
         <div className="section-head"><div><span className="eyebrow">01 / {labels.eyebrow}</span><h2>{en?'Selected projects':'精選專案'}</h2></div><span className="count">({String(visible.length).padStart(2,'0')})</span></div>
