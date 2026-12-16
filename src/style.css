@@ -232,3 +232,14 @@
 .modal-title-bilingual .modal-title-en{font-size:.62em;letter-spacing:-.015em;color:#777;font-weight:400}
 .modal-description-bilingual{max-width:700px}
 .modal-description-bilingual p{margin:0 0 12px;line-height:1.9;color:#666;white-space:pre-line}
+
+
+/* Bilingual designer profile */
+.about-heading-bilingual{display:flex;flex-direction:column;gap:5px}
+.about-heading-bilingual small{font-size:.48em;font-weight:400;letter-spacing:.02em;color:#85857e}
+.profile-copy-en{margin-top:14px!important;color:#85857e!important}
+.philosophy-block>p.philosophy-en{margin-top:12px;font-size:14px;line-height:2;color:#85857e;letter-spacing:0}
+.skill-name-bilingual{display:flex;flex-direction:column;gap:4px}
+.skill-name-bilingual small{font-size:11px;color:#85857e;letter-spacing:.01em}
+.skill-category-bilingual{line-height:1.7}
+.experience-en{color:#999}
