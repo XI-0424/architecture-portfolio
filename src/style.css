@@ -243,3 +243,8 @@
 .skill-name-bilingual small{font-size:11px;color:#85857e;letter-spacing:.01em}
 .skill-category-bilingual{line-height:1.7}
 .experience-en{color:#999}
+
+/* Experience hierarchy: company first, role second */
+.experience-company-name{font-size:21px!important;font-weight:400!important;line-height:1.5;margin:0 0 5px!important;color:#292925}
+.experience-role{font-size:12px;line-height:1.7;color:#777;margin:0 0 8px}
+.experience-role.experience-en{color:#999;font-size:11px;margin-top:-5px}
