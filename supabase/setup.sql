@@ -155,3 +155,8 @@ ALTER TABLE public.site_settings
 ADD COLUMN IF NOT EXISTS professional_skills jsonb NOT NULL DEFAULT '[]'::jsonb,
 ADD COLUMN IF NOT EXISTS philosophy_zh text NOT NULL DEFAULT '',
 ADD COLUMN IF NOT EXISTS philosophy_en text NOT NULL DEFAULT '';
+
+
+-- Designer profile: software tools
+ALTER TABLE public.site_settings
+ADD COLUMN IF NOT EXISTS software_tools jsonb NOT NULL DEFAULT '[]'::jsonb;
