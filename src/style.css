@@ -257,3 +257,13 @@
 .software-editor label{flex:1;font-size:12px}
 .software-editor input{display:block;width:100%;margin-top:7px}
 @media(max-width:700px){.software-block{margin-top:44px}.software-list{gap:8px}.software-item{padding:8px 11px}}
+
+/* Categorized design software */
+.software-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;border-top:1px solid #c9c9c2}
+.software-item{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px 0;border:0;border-bottom:1px solid #c9c9c2}
+.software-category{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#55554f}
+.software-category small{font-size:10px;color:#92928b;letter-spacing:.02em}
+.software-item strong{font-size:13px;font-weight:500;color:#292925;text-align:right}
+.software-editor{display:block;padding:16px 0;border-bottom:1px solid #e5e5df}
+.software-editor>.text-button{margin-top:10px}
+@media(max-width:700px){.software-list{grid-template-columns:1fr}}
