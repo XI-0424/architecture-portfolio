@@ -117,7 +117,7 @@ function Admin() {
   const [isAdmin,setIsAdmin]=useState(false);
   const [items,setItems]=useState([]);
   const [contactForm,setContactForm]=useState({email:'',instagram:'',phone:''});
-  const [profileForm,setProfileForm]=useState({profile_photo:'',bio_zh:'',bio_en:'',experience:[],professional_skills:[],philosophy_zh:'',philosophy_en:''});
+  const [profileForm,setProfileForm]=useState({profile_photo:'',bio_zh:'',bio_en:'',experience:[],professional_skills:[],software_tools:[],philosophy_zh:'',philosophy_en:''});
   const [profileSaving,setProfileSaving]=useState(false);
   const [heroForm,setHeroForm]=useState([]);
   const [heroSaving,setHeroSaving]=useState(false);
@@ -157,7 +157,7 @@ function Admin() {
   async function loadContactSettings(){
     const {data,error}=await supabase.from('site_settings').select('*').eq('id',1).maybeSingle();
     if(error){setMessage('載入聯絡資訊失敗：'+error.message);return;}
-    if(data){setContactForm({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setAppearanceForm({...defaultAppearance,...data});setProfileForm({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[],professional_skills:Array.isArray(data.professional_skills)?data.professional_skills:[],philosophy_zh:data.philosophy_zh||'',philosophy_en:data.philosophy_en||''});setHeroForm(Array.isArray(data.hero_images)?data.hero_images:[]);}
+    if(data){setContactForm({email:data.email||'',instagram:data.instagram||'',phone:data.phone||''});setAppearanceForm({...defaultAppearance,...data});setProfileForm({profile_photo:data.profile_photo||'',bio_zh:data.bio_zh||'',bio_en:data.bio_en||'',experience:Array.isArray(data.experience)?data.experience:[],professional_skills:Array.isArray(data.professional_skills)?data.professional_skills:[],software_tools:Array.isArray(data.software_tools)?data.software_tools:[],philosophy_zh:data.philosophy_zh||'',philosophy_en:data.philosophy_en||''});setHeroForm(Array.isArray(data.hero_images)?data.hero_images:[]);}
   }
   async function saveContactSettings(e){
     e.preventDefault();setContactSaving(true);setMessage('');
